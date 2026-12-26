@@ -136,6 +136,20 @@ button:active{transform:scale(.97)}
 #box ol{margin:0;padding-left:22px;display:grid;gap:5px}
 #best{display:none}#btns{grid-template-columns:repeat(2,minmax(0,1fr))}#btns.fin{grid-template-columns:minmax(0,1fr) 72px 72px}#btns.fin #best{display:flex}.land #btns{width:auto;grid-template-columns:70px 70px}.land #btns.fin{width:min(420px,56%);grid-template-columns:minmax(0,1fr) 70px 70px}
 .tipp{display:inline-block;font:800 12px/1.2 Nunito,sans-serif;color:#2d120b;background:#ffc93c;border-radius:9px;padding:3px 8px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+#modal.inst{padding:0;background:linear-gradient(#ffd98a,#f0a94e)}
+#modal.inst #box{max-width:none;width:100%;height:100%;border-radius:0;background:none;box-shadow:none;align-content:center;justify-items:center;text-align:center;gap:16px;padding:calc(20px + var(--t)) 20px calc(20px + var(--b))}
+.inst .ico{width:128px;height:128px;border-radius:29px;box-shadow:0 8px 22px #3a170e66}.inst h2{font-size:36px!important}
+#box .big{width:100%;max-width:360px;min-height:92px;border-radius:26px;text-align:center;display:flex;align-items:center;justify-content:center;gap:12px;background:linear-gradient(#35c04a,#17902c);box-shadow:inset 0 3px 0 #ffffff50,0 7px 0 #0b5c19,0 14px 26px #3a170e55;animation:puls 1.1s infinite alternate}
+#box .big b{font-size:32px}.big svg{width:42px;height:42px;flex:none}#box .big.wait{animation:none;background:linear-gradient(#b9a184,#93795a);box-shadow:0 5px 0 #6b5238}
+@keyframes puls{to{transform:scale(1.045)}}@keyframes hops{50%{transform:translateY(-12px)}}
+.lade{width:100%;max-width:360px;height:16px;border-radius:8px;background:#3a170e40;overflow:hidden}.lade i{display:block;height:100%;width:0;background:#35c04a}
+#box .klein{background:#fff6;color:var(--ink);box-shadow:none;min-height:44px;padding:8px 20px;text-align:center}
+.schritt{width:100%;max-width:360px;display:grid;grid-template-columns:44px 74px minmax(0,1fr);gap:12px;align-items:center;background:#fff8e8;border-radius:22px;padding:10px 14px;text-align:left;font:400 21px/1.12 "Lilita One",sans-serif}
+.schritt>i{font-style:normal;font-size:27px;width:44px;height:44px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center}.schritt>span{width:74px;height:58px;border-radius:15px;background:#e9e9ee;display:grid;place-items:center;color:#1677f0}.schritt svg{width:40px;height:40px}
+.heim{display:grid;grid-template-columns:repeat(3,72px);gap:16px;padding:22px;border-radius:32px;background:linear-gradient(#5aa6d8,#2a5f9c);border:7px solid #2a130b}.heim i{width:72px;height:72px;border-radius:17px;background:#ffffff40}.heim img{width:72px;height:72px;border-radius:17px;box-shadow:0 0 0 5px #35c04a;animation:hops .9s infinite}
+#modal.inst #box{align-content:safe center}
+@media(max-height:620px){#modal.inst #box{gap:9px;padding-top:calc(10px + var(--t))}.inst .ico{width:84px;height:84px;border-radius:19px}.inst h2{font-size:28px!important}.schritt{padding:6px 12px;font-size:19px}}
+@media(max-height:460px){#modal.inst #box{gap:7px}.inst .ico{width:64px;height:64px;border-radius:15px}#box .big{min-height:76px}.heim{grid-template-columns:repeat(3,54px);gap:11px;padding:12px}.heim i,.heim img{width:54px;height:54px;border-radius:13px}}
 </style></head><body><div id="sa"></div><div id="app">
 <div id="wait"><h1>Pyramidenwerk</h1><p id="waitT">Die Wüste wird geladen …</p></div>
 <canvas id="gl"></canvas><div id="labels"></div><div id="joy"><i></i></div>
@@ -1033,9 +1047,27 @@ function put(back){modal(`<h2>Spielstand einsetzen</h2><p>Hol dir den Code im al
 const HOME=APP&&(navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches),IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 let ask=null;if(APP)addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
 const UP=v=>{if(upright!==v){upright=v;size()}};
-const steps=()=>IOS?'<ol><li>In Safari auf „Teilen“ tippen (Kästchen mit Pfeil, manchmal hinter den drei Punkten).</li><li>„Zum Home-Bildschirm“ wählen.</li><li>„Hinzufügen“ tippen und das Spiel dort öffnen.</li></ol>':'<ol><li>Im Browser das Menü öffnen (drei Punkte).</li><li>„App installieren“ oder „Zum Startbildschirm“ wählen.</li></ol>';
-function install(back){modal(`<h2>Als App aufs Handy</h2><p>Dann läuft das Spiel im ganzen Bildschirm und auch ohne Internet.</p>${steps()}${ask?'<button id="iA"><b>Jetzt installieren</b></button>':''}<button class="${ask?'alt':''}" id="iX"><b>${back?'Zurück':'Gleich hier spielen'}</b></button>`,0,'start');if(ask)$('iA').onclick=()=>{ask.prompt();ask=null};$('iX').onclick=back||(()=>{shut();UP(false)})}
-function welcome(){UP(true);if(!HOME&&matchMedia('(pointer:coarse)').matches)return install();if(!HOME)return UP(false);
+/* Battle-Link: der Code bleibt am Gerät, am iPhone wandert er mit der Adresse aufs Icon */
+const BKEY='pyramidenwerk-battle',IKEY='pyramidenwerk-app',codeIn=t=>(String(t||'').match(/[?&]b=([a-z0-9]{10,16})(?![a-z0-9])/)||[])[1]||'';
+let BC='';if(APP){BC=codeIn(location.search);try{if(BC)localStorage.setItem(BKEY,BC);else BC=localStorage.getItem(BKEY)||''}catch(e){}if(IOS&&codeIn(location.search))document.querySelector('link[rel=manifest]')?.remove()}
+const SV=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`,
+ IC={laden:SV('<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>'),teilen:SV('<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>'),plus:SV('<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>'),drei:SV('<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="4"/>'),punkte:SV('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/>'),haken:SV('<path d="M4 12l6 6L20 6" stroke-width="3.4"/>')};
+const ICON='icon-192.png?v=1bd54cf2',steps=l=>l.map((q,i)=>`<div class="schritt"><i>${i+1}</i><span>${IC[q[0]]}</span>${q[1]}</div>`).join('');
+const iosN=+((navigator.userAgent.match(/Version\/(\d+)/)||[])[1]||0),WV=/; wv\)/.test(navigator.userAgent);
+let iT=0,iBack=null;const instOn=h=>{clearInterval(iT);modal(h,0,'start');$('modal').classList.add('inst')};
+function fertig(){instOn(`<h2>Fertig!</h2><div class="heim"><i></i><i></i><i></i><i></i><img src="${ICON}" alt="Pyramidenwerk"><i></i></div><p><b style="font-size:24px">Tipp am Handy auf dieses Bild</b></p><button class="klein" id="iX">Hier weiterspielen</button>`);iEnd()}
+const iEnd=()=>{$('iX').onclick=()=>{clearInterval(iT);const b=iBack;iBack=null;if(b)b();else{shut();UP(false)}}};
+function install(back){iBack=back||null;const kopf=`<img class="ico" src="${ICON}" alt=""><h2>Pyramidenwerk</h2>`,zu=`<button class="klein" id="iX">${back?'Zurück':'Ohne Installieren spielen'}</button>`;
+ if(IOS){instOn(kopf+steps([...(iosN>=26?[['punkte','Unten rechts tippen']]:[]),['teilen','„Teilen“ tippen'],['plus','„Zum Home-Bildschirm“'],['haken','„Hinzufügen“']])+zu);return iEnd()}
+ if(WV){instOn(kopf+`<button class="big" id="iA">${IC.laden}<b>Weiter</b></button>`+zu);$('iA').onclick=()=>{location.href='intent://'+location.host+location.pathname+(BC?'?b='+BC:'')+'#Intent;scheme=https;package=com.android.chrome;end'};return iEnd()}
+ instOn(kopf+`<button class="big" id="iA">${IC.laden}<b id="iB">Installieren</b></button><div class="lade" id="iL" style="visibility:hidden"><i></i></div><div id="iH" style="display:none;gap:10px;width:100%;justify-items:center">${steps([['drei','Oben rechts tippen'],['laden','„App installieren“'],['haken','„Installieren“']])}</div>`+zu);iEnd();
+ /* Chrome erlaubt den Knopf erst nach einem Tipp und rund 30 Sekunden auf der Seite */
+ let will=false,t=0;const A=$('iA'),zeig=()=>{const w=will&&!ask;A.classList.toggle('wait',w);$('iB').textContent=ask&&will?'Jetzt tippen':w?'Kurz warten':'Installieren';$('iL').style.visibility=w?'':'hidden'},hilfe=()=>{$('iH').style.display='grid';A.style.display=$('iL').style.display='none'};
+ A.onclick=async()=>{if(!ask){will=true;return zeig()}const q=ask;ask=null;q.prompt();const r=await q.userChoice.catch(()=>0);if(!$('iB'))return;if(r&&r.outcome==='accepted'){$('iB').textContent='Lädt …';A.classList.add('wait');A.onclick=null;clearInterval(iT);setTimeout(()=>{if($('iB'))fertig()},9000)}else{will=false;hilfe()}};
+ iT=setInterval(()=>{if(!$('iB'))return clearInterval(iT);if(will&&!ask){t+=.25;$('iL').firstChild.style.width=Math.min(100,t/34*100)+'%';if(t>36){clearInterval(iT);return hilfe()}}zeig()},250)}
+if(APP)addEventListener('appinstalled',()=>{ask=null;try{localStorage.setItem(IKEY,'1')}catch(e){}if(sheet==='start')fertig()});
+const istDa=()=>{try{return localStorage.getItem(IKEY)==='1'}catch(e){return false}};
+function welcome(){UP(true);if(!HOME&&matchMedia('(pointer:coarse)').matches)return istDa()?fertig():install();if(!HOME||BC)return UP(false);
  modal('<h2>Willkommen auf der Baustelle!</h2><p>Bau aus Nilschlamm eine riesige Pyramide.</p><button id="wN"><b>Neu anfangen</b></button><button class="alt" id="wP">Spielstand einsetzen</button>',0,'start');$('wN').onclick=()=>{shut();UP(false)};$('wP').onclick=()=>put(welcome)}
 async function send(){const url=location.origin+location.pathname,o={title:'Pyramidenwerk',text:'Bau deine eigene Pyramide!',url};if(navigator.share)try{await navigator.share(o);return}catch(e){if(e.name==='AbortError')return}note('mVs',await copy(url)?'Link kopiert':url)}
 const extra=()=>`${APP?'<button id="mV"><b>Spiel verschicken</b><span id="mVs">Jeder startet mit eigenem Spielstand</span></button>':''}${APP&&!HOME?'<button id="mI"><b>Als App aufs Handy</b></button>':''}<div class="two"><button class="alt" id="mG">Spielstand mitnehmen</button><button class="alt" id="mE">Spielstand einsetzen</button></div>`;
@@ -1206,7 +1238,7 @@ const PQ={n:-240,s:0,lv:0,was:0,bad:0,no:0},PR=[2,1.75,1.5,1.25];function pace(d
  if(PQ.was){const w=PQ.was;PQ.was=0;if(m>w*.95){PQ.no++;PQ.bad=0;go(-1);PQ.n=-1800;return}}
  PQ.bad=m>.0188?PQ.bad+1:0;if(PQ.bad>1&&PQ.lv<3&&(devicePixelRatio||1)>PR[PQ.lv+1]){PQ.was=m;go(1)}}
 function begin(data){let d=null;try{if(data&&data.s)d=JSON.parse(data.s)}catch(e){}if(!ok(d))try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
- if(ok(d))take(d);else{rebuild();ui();if(APP)welcome()}size();camera(-1);draw(.001);POST.probe();$('wait').remove();last=performance.now();requestAnimationFrame(frameL);setTimeout(AU.idle,400)}
+ if(ok(d)){take(d);if(APP&&!HOME&&codeIn(location.search)&&matchMedia('(pointer:coarse)').matches)welcome()}else{rebuild();ui();if(APP)welcome()}size();camera(-1);draw(.001);POST.probe();$('wait').remove();last=performance.now();requestAnimationFrame(frameL);setTimeout(AU.idle,400)}
 addEventListener('resize',size);if(APP){for(const t of['orientationchange','pageshow'])addEventListener(t,()=>[60,350,900].forEach(q=>setTimeout(size,q)));addEventListener('gesturestart',e=>e.preventDefault())}const dockO=new ResizeObserver(size);dockO.observe($('dock'));dockO.observe($('goal'));dockO.observe($('sa'),{box:'border-box'});
 window.claude?.hot?.snapshot?.(()=>({s:pack()}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(begin);else begin(window.claude?.hot?.data);
