@@ -199,7 +199,7 @@ button:active{transform:scale(.97)}
 <script src="three.min.js?v=170c6789"></script>
 <script>
 {
-const $=i=>document.getElementById(i), R=Math.random, BARE=!!window.__bare,APP=!!window.__app,FASS=23;
+const $=i=>document.getElementById(i), R=Math.random, BARE=!!window.__bare,APP=!!window.__app,FASS=24;
 /* ---------- Spieldaten: hier wird die Balance eingestellt ---------- */
 const TY=[null,{n:'Lehmziegel',v:2,c:0xb07a50},{n:'Polierte',v:6,c:0xe2c49a},{n:'Glasierte',v:15,c:0x2aa7a0},{n:'Goldene',v:45,c:0xffbe26},{n:'Verzierte',v:110,c:0x2f55cf},{n:'Rubinsteine',v:260,c:0xd01238},{n:'Sonnensteine',v:600,c:0xfff2d6}],TN=TY.length-1,nul=()=>Array(TN+1).fill(0);
 const CLAY=0x7d4a2c;
@@ -335,7 +335,7 @@ function renewAt(p,R,b){if(!cur)return null;const X=p[0],Z=p[1],w=bs();
  return null}
 function renew(l,i){const o=typeAt(l,i),t=S.br.pop(),v=worth(t)-worth(o),n=side(l),x=cx(i,n),z=cz(i,n),y=bh()*(l+.5);S.lay[l]=S.lay[l].slice(0,i)+t+S.lay[l].slice(i+1);typ[o]--;typ[t]++;S.coins+=v;earned+=v;combo=Math.min(24,combo+1);comboT=.7;S.br.push(o);S.br.sort();
  if(quiet)return;sfx('place',x,z,combo);const f=S.cart.on?[S.cart.x,P.y+1.6,S.cart.z]:[P.x,P.y+1.2,P.z],e=S.epoch+'_'+S.pyr;
- if(flights.length<130){flights.push({t:0,d:.45,a:[x,y+.3,z],b:f,h:2.4,c:TY[o].c,s:.45,s0:1.5});flights.push({t:0,d:.32,s0:.4,a:f,b:[x,y,z],h:1.6,c:TY[t].c,s:bs(),ren:[l,i],e})}else tint(l,i);
+ if(flN()<130){flights.push({t:0,d:.45,a:[x,y+.3,z],b:f,h:2.4,c:TY[o].c,s:.45,s0:1.5});flights.push({t:0,d:.32,s0:.4,a:f,b:[x,y,z],h:1.6,c:TY[t].c,s:bs(),ren:[l,i],e})}else tint(l,i);
  pop('+'+fmt(v),x,y+.6,z)}
 /* ---------- Geheime Kammern: auf jeder dritten Ebene ein Gang und eine Kammer ---------- */
 const bits=m=>{let n=0;for(;m;m>>=1)n+=m&1;return n};
@@ -367,7 +367,7 @@ const muDone=m=>S.mu[m[0]].d[m[1]]==='1',muCnt=s=>{let n=0;for(const c of S.mu[s
 function muSet(l,i){const m=muMap().get(l*65536+i);if(!m||muDone(m))return;const Q=S.mu[m[0]];Q.d=Q.d.padEnd(muN[m[0]],'0');Q.d=Q.d.slice(0,m[1])+'1'+Q.d.slice(m[1]+1);if(muFull(m[0])){toast(MSL[m[0]][0]+' fertig! Pyramide +'+MSL[m[0]][4]+' % wert');if(!quiet){if(P.x>27&&P.in==null&&!KR.on)zeig();sfx('level');sfx('bless');for(let k=-3;k<4;k++)sparkle(PX()+k*3,bh()*(l+1),cz(i,side(l))+1,8,0xffd45e,2)}}}
 /* Mit Ziegeln vorne an der Wand entlang: fehlende Musterplätze werden belegt, unten zuerst */
 function muAt(p){let b=null,bs1=1e9;for(const m of muMap().values()){if(m[3]>cur||muDone(m)||!typeAt(m[3],m[4]))continue;const n=side(m[3]),dx=Math.abs(cx(m[4],n)-p[0]);if(dx>3.4||p[1]<cz(m[4],n)-.5)continue;const s=m[3]*10+dx;if(s<bs1){bs1=s;b=m}}return b}
-function muLay(m){const[, , ,l,i]=m,o=typeAt(l,i),t=S.br[S.br.length-1];muSet(l,i);if(t>o&&l<cur){renew(l,i);return}if(quiet)return;const n=side(l),f=S.cart.on?[S.cart.x,P.y+1.6,S.cart.z]:[P.x,P.y+1.2,P.z];combo=Math.min(24,combo+1);comboT=.7;sfx('place',cx(i,n),cz(i,n),combo);if(flights.length<130)flights.push({t:0,d:.45,s0:.4,a:f,b:[cx(i,n),bh()*(l+.5),cz(i,n)],h:2,c:m[2],s:bs(),ren:[l,i],e:S.epoch+'_'+S.pyr});else tint(l,i)}
+function muLay(m){const[, , ,l,i]=m,o=typeAt(l,i),t=S.br[S.br.length-1];muSet(l,i);if(t>o&&l<cur){renew(l,i);return}if(quiet)return;const n=side(l),f=S.cart.on?[S.cart.x,P.y+1.6,S.cart.z]:[P.x,P.y+1.2,P.z];combo=Math.min(24,combo+1);comboT=.7;sfx('place',cx(i,n),cz(i,n),combo);if(flN()<130)flights.push({t:0,d:.45,s0:.4,a:f,b:[cx(i,n),bh()*(l+.5),cz(i,n)],h:2,c:m[2],s:bs(),ren:[l,i],e:S.epoch+'_'+S.pyr});else tint(l,i)}
 const bonus=()=>{let b=0;for(let j=0;j<KN();j++)b+=kBon(S.km[j]||0);for(const s in MSL)if(muFull(s))b+=MSL[s][4];return b+2*lv('statue')};
 /* Farbe eines gesetzten Steins: Muster vor Sorte; offene Kammern zeigen ihren Boden */
 const grube=(l,i)=>l>=cur-1&&!!plan(l)&&plan(l).has(i);
@@ -399,14 +399,14 @@ const nameN=k=>B[k].kg?'Königsstadt':B[k].n;
 function checkNew(){if(quiet)return;const n=BK.filter(k=>B[k].at>0&&S.cnt>=abAt(k)).length;if(n>S.seen){const k=BK.filter(k=>!hid(k)&&B[k].at>0&&!lv(k)&&abAt(k)===S.cnt);S.seen=n;if(k.length){toast('Neu im Baumenü: '+[...new Set(k.map(nameN))].join(' und '));sfx('neu')}}}
 
 /* ---------- Produktion ---------- */
-let route='s';
+let ZO=null;
 const stQ=s=>s?S.si[s]:S;
 /* Sobald es eine bessere Werkstatt gibt, ist die Sorte davor alt: Sie kommt nie mehr ins Lager, sondern immer erst in die Werkstatt */
 let altT=0;const QC=40,alt=t=>t>0&&t<=altT,up1=t=>Math.max(t,altT+1);
 function altNeu(){altT=0;MACH.forEach((m,i)=>{if(PLZ.some(s=>lv(m+s)))altT=i+1})}
 const altN=A=>{let n=0;for(let t=1;t<=altT;t++)n+=A[t]||0;return n},ziel=(m,s)=>!m?null:lv(m+s)?s:PLZ.find(q=>lv(m+q))??null;
-const upA=[0,0];function aufwerten(dt){if(altT)[S.store,S.dep].forEach((A,j)=>{let n=altN(A);if(!n){upA[j]=0;return}upA[j]+=dt*(5+n*.12);while(upA[j]>=1&&n>0){upA[j]--;n--;let t=1;while(!A[t])t++;A[t]--;A[altT+1]++;const p=j?POS.dep:POS.store;if(!quiet&&flights.length<100){flights.push({t:0,d:.5,a:[p[0]-1.4+R(),.9,p[1]+.4],b:[p[0]+.4+R(),.8,p[1]],h:1.9,c:TY[altT+1].c,s:.46});if(R()<.3){sparkle(p[0],1.5,p[1],3,0xffe08a,.8);sfx('clack',p[0],p[1],n%12)}}}})}
-function toStore(t,s='',f=0){const m=MACH[t-1],z=ziel(m,s);if(z!=null){const Q=stQ(z);if(!f&&Q.mi[m]>=QC)return false;Q.mi[m]++;route=z===s?'m':'s';return true}if(!f&&stored()>=storeCap())return false;S.store[t]++;made[t]++;route='s';return true}
+const upA=[0,0];function aufwerten(dt){if(altT)[S.store,S.dep].forEach((A,j)=>{let n=altN(A);if(!n){upA[j]=0;return}upA[j]+=dt*(5+n*.12);while(upA[j]>=1&&n>0){upA[j]--;n--;let t=1;while(!A[t])t++;A[t]--;A[altT+1]++;const p=j?POS.dep:POS.store;if(!quiet&&flN()<100){flights.push({t:0,d:.5,a:[p[0]-1.4+R(),.9,p[1]+.4],b:[p[0]+.4+R(),.8,p[1]],h:1.9,c:TY[altT+1].c,s:.46});if(R()<.3){sparkle(p[0],1.5,p[1],3,0xffe08a,.8);sfx('clack',p[0],p[1],n%12)}}}})}
+function toStore(t,s='',f=0){const m=MACH[t-1],z=ziel(m,s);if(z!=null){const Q=stQ(z);if(!f&&Q.mi[m]>=QC)return false;Q.mi[m]++;ZO=z;return true}if(!f&&stored()>=storeCap())return false;S.store[t]++;made[t]++;ZO=null;return true}
 const stored=()=>{let n=0;for(let t=altT+1;t<=TN;t++)n+=S.store[t];return n};
 function takeBest(){for(let t=TN;t>altT;t--)if(S.store[t]>0){S.store[t]--;return t}return 0}
 const need=(s='')=>KM.reduce((n,k)=>n+(lv(k+s)?B[k].p+2*(lv(k+s)-1):0),0);
@@ -416,7 +416,7 @@ const acc={},run={},M0=k=>MACH.includes(k);let bandT=0,hopT=0;
 function produce(dt){aufwerten(dt);
  for(let i=0;i<molds();i++){const m=S.mold[i]||(S.mold[i]={s:0,t:0});if(m.s===1&&(m.t+=dt/dryT())>=1){m.s=2;m.t=0}}
  if(lv('trichter')&&(hopT+=dt)>.22){hopT=0;if(S.hop>=1){const i=S.mold.findIndex(m=>!m.s);if(i>=0){S.hop--;S.mold[i]={s:1,t:0};if(!quiet)fly(POS.hop,2.2,mpos(i),.3,CLAY,.3)}}}
- if(lv('band')&&(bandT+=dt)>.16){bandT=0;const i=S.mold.findIndex(m=>m.s===2);if(i>=0&&toStore(1)){S.mold[i]={s:0,t:0};if(!quiet)beltGo('band',1)}}
+ if(lv('band')&&(bandT+=dt)>.16){bandT=0;const i=S.mold.findIndex(m=>m.s===2);if(i>=0&&toStore(1)){S.mold[i]={s:0,t:0};if(!quiet)goodsFx('band','',1)}}
  sites(dt);
  if(lv('graeber')&&lv('trichter'))S.hop=Math.min(Math.max(S.hop,hopCap()),S.hop+dt*.45*lv('graeber'));
  const q=Math.pow(1.25,bl('masch'))*(1+.2*S.pyr)*(1+.1*lv('werkhof'));
@@ -437,7 +437,7 @@ function sites(dt){for(const s of SK){const n=sN(s);if(!n)continue;const Q=S.si[
  for(let i=0;i<n;i++){const m=Q.mold[i]||(Q.mold[i]={s:0,t:0});if(m.s===1&&(m.t+=dt/dryT(s))>=1){m.s=2;m.t=0}}
  const w=lv('grube'+s)-1;if(w>0)Q.hop=Math.min(sCap(s),Q.hop+dt*.45*w);
  if((T0.h+=dt)>.2){T0.h=0;if(Q.hop>=1){const i=Q.mold.findIndex(m=>!m.s);if(i>=0){Q.hop--;Q.mold[i]={s:1,t:0};if(!quiet)fly(LAND[s].hop,2.2,spos(s,i),.3,CLAY,.3)}}}
- if(lv('band'+s)&&(T0.b+=dt)>.16){T0.b=0;const i=Q.mold.findIndex(m=>m.s===2);if(i>=0&&toStore(1,s)){Q.mold[i]={s:0,t:0};if(!quiet){if(route==='m')arc(spos(s,i),POS['polier'+s],1);else beltRun(s,1)}}}}}
+ if(lv('band'+s)&&(T0.b+=dt)>.16){T0.b=0;const i=Q.mold.findIndex(m=>m.s===2);if(i>=0&&toStore(1,s)){Q.mold[i]={s:0,t:0};if(!quiet)goodsFx('band',s,1)}}}}
 /* Wo darf man laufen: Bauplatz, gekauftes Land, Runde um die Pyramide */
 function okAt(x,z){const e=PW()/2+9;if(x>=27.4)return x<=PX()+e&&z>=PZ-e&&z<=PZ+e;if(x<bank(z)+.1)return false;if(x>=9.8&&x<=27&&z>=-38.6&&z<=-16)return true;
  if(z>=-17&&z<=27&&(x>=-7.4||z>=1.95)&&(z<=21||x>=-5.4))return true;for(const s of SK)if(lv('land'+s)){const r=LAND[s].r;if(x<=r[0]&&z>=r[1]&&z<=r[2])return true}return false}
@@ -445,9 +445,9 @@ function bounds(px,pz){const x=P.x,z=P.z;if(okAt(x,z))return;if(okAt(px,z)){P.x=
  for(let r=.25;r<60;r+=.25)for(let a=0;a<24;a++){const X=x+Math.cos(a*.2618)*r,Z=z+Math.sin(a*.2618)*r;if(okAt(X,Z)){P.x=X;P.z=Z;return}}P.x=2.6;P.z=2.6}
 /* Wer setzt Steine: 0 nur du, 2 alle (1 war das Katapult) */
 const WER=[[0,'Nur ich'],[2,'Alle helfen']];
-/* Ware wandert im Bogen von Station zu Station, zum Lager über das Band */
-function arc(a,b,t,nx,h=2.4){if(quiet||flights.length>125)return;flights.push({t:0,d:.85*Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])/8),a:[a[0],1.1,a[1]],b:[b[0],.9,b[1]],h,c:TY[t].c,s:.42,nx})}
-function goodsFx(k,s,t){const a=POS[k+s],m=route==='m';if(m&&(s||t>4))return arc(a,POS[MACH[t-1]+s],t);if(s)return arc(a,LAND[s].belt[0],t,()=>beltRun(s,t));if(t>4)return arc(a,POS.store,t,0,3.4);beltGo(k,t)}
+/* Ware fährt über das Band zur nächsten Werkstatt, die letzte Sorte ins Lager. Nur zu Werkstätten auf einem anderen Platz geht es im Bogen */
+function arc(a,b,t,nx,h=2.4){if(quiet||flN()>125)return;flights.push({t:0,d:.85*Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])/8),a:[a[0],1.1,a[1]],b:[b[0],.9,b[1]],h,c:TY[t].c,s:.42,nx})}
+function goodsFx(k,s,t){const z=ZO;if(z===s)return beltGo(k+s+'m',t);const w=z==null?null:POS[MACH[t-1]+z];if(!s&&w)return arc(k==='band'?POS.mold:POS[k],w,t);beltGo(k+s+'s',t,w?()=>arc(POS.store,w,t):0)}
 function setWer(n){if(n===S.wer)return;S.wer=n;for(const h of S.team){for(const t of h.load||[])if(t>0)S.store[t]++;h.load=[];h.job=null;h.cart=0}if(n<2)S.rate=nul();save(1)}
 const werSeg=()=>`<h3>Wer setzt die Steine?</h3><div class="seg zwei">${WER.map(([i,q])=>`<button data-w="${i}" class="${S.wer===i?'on':''}">${q}</button>`).join('')}</div>`;
 const werOn=f=>$('box').querySelectorAll('[data-w]').forEach(e=>e.onclick=()=>{const t=$('box').scrollTop;setWer(+e.dataset.w);f();$('box').scrollTop=t});
@@ -1018,16 +1018,29 @@ const ducks=[...Array(7)].map((_,i)=>{const g=grp(scene,0,0,0),k={k:5},c=i%3?0xf
 function life(t){ducks.forEach((g,i)=>{const b=i<4?6:-9,z=b+Math.sin(t*.05+i*.35)*9+(i%4)*.55,side=i<4?3.6:-3.4,v=Math.cos(t*.05+i*.35);g.position.set(riverX(z)+side+Math.sin(i*2+t*.2)*.35,WY+Math.sin(t*2+i)*.015,z);g.rotation.y=v>0?.1:Math.PI-.1})}
 function aoList(){const l=[[POS.store[0],POS.store[1],3.4,2.4],[POS.dep[0],POS.dep[1],3.2,2.2],[POS.market[0]-2,POS.market[1]+1.6,1.8,1.7],[POS.market[0],POS.market[1]+2.4,1.9,1.8],[POS.market[0]+2.1,POS.market[1]+1.5,1.7,1.7],...HS.map(h=>[h[0],h[1],h[2]*.72,h[3]*.75])],s={trichter:1.6,polier:2.3,glasur:2.6,gold:2.7,kantine:2.4,obelisk:1.7,tempel:4.2,sphinx:3.4,gravur:2,rubin:2,sonne:2.1,palast:5,statue:2.2,gesinde:3,wagenhof:3,stern:3,werkhof:3};for(const k in s)if(lv(k))l.push([...(POS[k]||POS.hop),s[k],s[k]]);for(let i=0;i<molds();i++){const q=mpos(i);l.push([q[0],q[1],.95,.8])}for(const s of SK){if(!lv('zieg'+s))continue;l.push([...LAND[s].hop,1.6,1.6],[POS['zieg'+s][0],POS['zieg'+s][1]-4.6,3.4,2]);for(const k of MACH)if(lv(k+s))l.push([...POS[k+s],1.8,1.7]);for(let i=0;i<sN(s);i++){const q=spos(s,i);l.push([q[0],q[1],.95,.8])}}return l}
 /* Bänder: werden von selbst verlegt */
-let beltG=grp(scene,0,0,0),BELT={};
-function layBelts(){scene.remove(beltG);beltG.traverse(c=>{if(c.isMesh)c.geometry.dispose()});beltG=grp(scene,0,0,0);BELT={};
- const run=(a,p,to,q)=>{const A=new T.Vector3(p[0],.42,p[1]),Q=new T.Vector3(q[0],.42,q[1]),d=Q.clone().sub(A),l=d.length(),g=grp(beltG,0,0,0);g.position.copy(A).addScaledVector(d,.5);g.rotation.y=Math.atan2(d.x,d.z);mesh(gB,DARK,g,0,-.1,0,.62,.12,l);mesh(gB,0xe0c48c,g,0,-.02,0,.46,.06,l,{ns:1});for(const s of[-1,1])mesh(gB,WOOD,g,s*.29,.02,0,.06,.12,l,{ns:1});const n=Math.ceil(l/1.6);for(let i=0;i<=n;i++)mesh(gB,DARK,g,0,-.27,(i/n-.5)*l*.94,.5,.3,.1);BELT[a+to]=[A,Q,l]};
- if(lv('band')){run('band',[-1.7,7.4],'s',[3.7,6]);if(lv('polier'))run('band',[-1.7,11.6],'m',[5.9,14.8])}
- if(lv('polier')){run('polier',[7.4,13.3],'s',[6.6,7.2]);if(lv('glasur'))run('polier',[9.3,15.2],'m',[13,15.2])}
- if(lv('glasur')){run('glasur',[14,13.2],'s',[8,6.9]);if(lv('gold'))run('glasur',[16.6,15.2],'m',[20.1,15.4])}
- if(lv('gold'))run('gold',[20.6,13.7],'s',[8.7,6]);
- for(const s of SK){if(!lv('zieg'+s)||!lv('band'+s))continue;const w=LAND[s].belt,p=[];let i0=0;if(s==='C'&&lv('ziegA')&&lv('bandA')){run('band',w[0],'x',LAND.A.belt[0]);i0=9}for(let i=0;i<w.length-1;i++){const a=w[i],b=w[i+1];if(i>=i0)run('band',a,'x',b);const A=new T.Vector3(a[0],.42,a[1]),Q=new T.Vector3(b[0],.42,b[1]);p.push([A,Q,A.distanceTo(Q)])}BELT['s_'+s]=p}
+let beltG=grp(scene,0,0,0),BELT={};const BY=.42,BH=3;
+function layBelts(){scene.remove(beltG);beltG.traverse(c=>{if(c.isMesh)c.geometry.dispose()});beltG=grp(scene,0,0,0);BELT={};const da=new Set();
+ /* Ein Stück Band, auch schräg hinauf. Auf Stelzen, nie mitten in der Straße; doppelte Strecken nur einmal */
+ const run=(A,Q)=>{const key=[...A.toArray(),...Q.toArray()].join();if(da.has(key))return;da.add(key);const d=Q.clone().sub(A),l=d.length(),h=Math.hypot(d.x,d.z),g=grp(beltG,0,0,0);g.position.copy(A).addScaledVector(d,.5);g.rotation.order='YXZ';g.rotation.y=Math.atan2(d.x,d.z);g.rotation.x=-Math.atan2(d.y,h);mesh(gB,DARK,g,0,-.1,0,.62,.12,l);mesh(gB,0xe0c48c,g,0,-.02,0,.46,.06,l,{ns:1});for(const s of[-1,1])mesh(gB,WOOD,g,s*.29,.02,0,.06,.12,l,{ns:1});
+  const n=Math.ceil(l/(A.y+Q.y>1?2.4:1.6));for(let i=0;i<=n;i++){const u=.03+i/n*.94,x=A.x+d.x*u,y=A.y+d.y*u-.12,z=A.z+d.z*u;if(y>.6&&x>4&&z>.7&&z<6)continue;const p=grp(beltG,x,0,z);p.rotation.y=g.rotation.y;if(y<.6)mesh(gB,DARK,p,0,y/2,0,.5,y,.1);else{for(const s of[-.24,.24])mesh(gB,DARK,p,s,y/2,0,.11,y,.11);mesh(gB,WOOD,p,0,y*.55,0,.5,.09,.08)}}};
+ /* Weg aus Punkten [x, z, Höhe]; leg=0 merkt nur den Weg, das Band liegt schon */
+ const way=(k,p,leg=1)=>{const w=[];for(let i=0;i<p.length-1;i++){const A=new T.Vector3(p[i][0],p[i][2]||BY,p[i][1]),Q=new T.Vector3(p[i+1][0],p[i+1][2]||BY,p[i+1][1]);if(leg)run(A,Q);w.push([A,Q,A.distanceTo(Q)])}BELT[k]=w},
+ zu=(m,s)=>{const z=ziel(m,s);return z===s?'m':z==null?'s':''};
+ /* Hauptplatz: zur nächsten Werkstatt, die letzte liefert ins Lager. Über die Straße geht es hoch oben */
+ const HW={bandm:[[-1.7,11.6],[5.9,14.8]],bands:[[-1.7,7.4],[3.7,6]],polierm:[[9.3,15.2],[13,15.2]],poliers:[[7.4,13.3],[6.6,7.2]],glasurm:[[16.6,15.2],[20.1,15.4]],glasurs:[[14,13.2],[8,6.9]],
+  goldm:[[24.25,14.9],[24.25,14.2],[24.25,9,BH],[24.25,-.2,BH],[24.1,-4.8]],golds:[[20.6,13.7],[8.7,6]],gravurm:[[21.1,-5.9],[15.7,-5.9]],gravurs:[[21.2,-4.7],[14.2,-2.6],[9.6,-.1,BH],[6.9,5,2.8]],
+  rubinm:[[12.8,-5.9],[7.3,-5.9]],rubins:[[13.1,-4.5],[9.3,-.1,BH],[6.7,5,2.8]],sonnes:[[7.2,-4.9],[7.2,-.1,BH],[6.6,5,2.8]]};
+ if(lv('band')){const q=zu('polier','');if(q)way('band'+q,HW['band'+q])}
+ MACH.forEach((k,i)=>{if(!lv(k))return;const q=zu(MACH[i+1],'');if(q)way(k+q,HW[k+q])});
+ /* Grundstücke: Alles fährt am langen Band. Ziegel biegen zum Polierrad ab, die letzte Werkstatt liefert über die Gasse in der Mitte wieder auf das lange Band */
+ for(const s of SK){if(!lv('zieg'+s)||!lv('band'+s))continue;const b=LAND[s].belt,X=b[0][0],Q=SPOT[s],zM=(Q.z[0]+Q.z[1])/2,tr=s==='C'&&lv('ziegA')&&lv('bandA')?[b[0],LAND.A.belt[0],...b.slice(1)]:b;
+  way('band'+s+'s',tr);if(zu('polier',s)==='m')way('band'+s+'m',[[X,b[0][1]],[X,Q.z[0]],[Q.x[0]+1.1,Q.z[0]]],0),way('_'+s,[[X,Q.z[0]],[Q.x[0]+1.1,Q.z[0]]]);
+  MACH.forEach((k,i)=>{if(!lv(k+s))return;const p=POS[k+s],n=MACH[i+1];if(n&&zu(n,s)==='m'){const e=POS[n+s];if(i===2)way(k+s+'m',[[p[0],p[1]-1.5],[e[0],e[1]+1.9]]);else{const v=Math.sign(e[0]-p[0]);way(k+s+'m',[[p[0]+v*1.25,p[1]],[e[0]-v*1.25,e[1]]])}return}
+   const v=i<3?-1:1,x=p[0]+(i<3?0:.95),a=[[x,p[1]+v*1.25],[x,zM],[X,zM]];way('_'+k+s,a);way(k+s+'s',[...a,...tr.slice(1).filter(q=>s!=='C'||q[1]>zM)],0)})}
  bake(beltG)}
-function beltRun(s,t,i=0){const w=BELT['s_'+s],b=w&&w[i];if(!b||flights.length>130)return;flights.push({t:0,d:b[2]/4.4,a:b[0].toArray(),b:b[1].toArray(),h:0,c:TY[t].c,s:.4,y:.2,nx:i+1<w.length?()=>beltRun(s,t,i+1):0})}
+/* Band-Ware zählt getrennt (bandN), damit fliegende Steine beim Bauen immer Platz haben. FZ hält Abstand am Band */
+let bandN=0,FZ=0;const flN=()=>flights.length-bandN;
+function beltGo(k,t,end){const w=BELT[k];if(!w||bandN>250||FZ-(w.l||-9)<.15)return;w.l=FZ;const V=k[0]&&/[ABC][ms]$/.test(k)?4.4:3.6,go=i=>{const b=w[i];bandN++;flights.push({bd:1,t:0,d:b[2]/V,a:b[0].toArray(),b:b[1].toArray(),h:0,c:TY[t].c,s:.4,y:.2,nx:()=>{if(i+1<w.length)go(i+1);else if(end)end();else if(b[1].y>1)flights.push({t:0,d:.35,a:[b[1].x,b[1].y+.1,b[1].z],b:[POS.store[0]+.6,.9,POS.store[1]-.4],h:.3,c:TY[t].c,s:.4})}})};go(0)}
 function world(){altNeu();for(const k in G){if(k[0]==='_')continue;const b=k.replace(/\d$/,''),i=+(k.match(/\d$/)||[-1])[0],n=lv(b);const on=i>=0?n>(/[ABC]$/.test(b)?i*2:i):n>0;if(on&&!G[k].o.visible&&!quiet&&!k.startsWith('land'))G[k].pop=1;else if(on&&i<0&&G[k].n&&n>G[k].n)G[k].pop=1;if(/^rad/.test(k)){const x=1+.15*Math.max(0,n-8);if(G[k].x&&x>G[k].x)G[k].pop=1;G[k].x=x;G[k].o.scale.x=x}G[k].n=n;G[k].o.visible=on;G[k].o.traverse(c=>{if(c.userData.min)c.visible=n>=c.userData.min})}
  for(const k in LOT)LOT[k].visible=!lv(k);for(const k in LOTS)LOTS[k].visible=lv(B[k].need)&&!lv(k)?true:false;FENCE.length=0;for(const s of SK){const on=lv('land'+s);LANDW[s].visible=!on;if(!on)FENCE.push(...(s==='A'?[[-23,1.4,-7.4,1.8],[-7.5,-25,-7.3,1.8]]:s==='B'?[[-25,21.2,-6,21.4]]:[[-24,-25.3,-7.4,-25.1]]))}drawAO(aoList());
  layBelts();
@@ -1035,7 +1048,7 @@ function world(){altNeu();for(const k in G){if(k[0]==='_')continue;const b=k.rep
 /* Instanzen */
 const inst=(g,m,n,sh=true)=>{const i=new T.InstancedMesh(g,m,n);i.frustumCulled=false;i.castShadow=sh;i.receiveShadow=true;i.count=0;scene.add(i);return i};
 const white=()=>new T.MeshLambertMaterial({color:0xffffff}),W=50;
-const blocks=inst(gB,PM({},{BOXI:9,SEED:1}),3000),fl=inst(gB,PM({},{BOXI:9}),160),box=inst(gB,PM({},{BOXI:9}),2600),frame=inst(gB,PM({color:WOOD},{BOXI:1,SEED:1}),112*4);
+const blocks=inst(gB,PM({},{BOXI:9,SEED:1}),3000),fl=inst(gB,PM({},{BOXI:9}),460),box=inst(gB,PM({},{BOXI:9}),2600),frame=inst(gB,PM({color:WOOD},{BOXI:1,SEED:1}),112*4);
 /* Figuren: runde Körper, große Köpfe; der Held trägt das Königskopftuch, Helfer Haar und farbiges Stirnband */
 const SKIN=0xcf8d5f;
 const torG=forge(g=>{mesh(lat([[0,.44],[.13,.44],[.145,.5],[.17,.62],[.175,.7],[.13,.77],[.07,.8],[0,.8]],18),SKIN,g,0,0,0,1,1,.8,{k:5});mesh(gC,SKIN,g,0,.82,0,.065,.1,.065,{k:5})});
@@ -1123,8 +1136,7 @@ function old(){while(past.children.length)past.remove(past.children[0]);for(let 
 const capst=new T.Mesh(new T.ConeGeometry(1.5,1.9,4),M(0xffc93c,0x9a6200));capst.rotation.y=.785;scene.add(capst);
 /* Fliegendes */
 const flights=[];
-function fly(a,ay,b,by,c,s){if(quiet||flights.length>140)return;flights.push({t:0,d:.28,a:[a[0],ay+(a[0]===P.x?P.y:0),a[1]],b:[b[0],by+(b[0]===P.x?P.y:0),b[1]],h:.7,c,s})}
-function beltGo(k,t){const b=BELT[k+route]||BELT[k+'s'];if(!b||flights.length>120)return;flights.push({t:0,d:b[2]/3.6,a:b[0].toArray(),b:b[1].toArray(),h:0,c:TY[t].c,s:.4,y:.2})}
+function fly(a,ay,b,by,c,s){if(quiet||flN()>140)return;flights.push({t:0,d:.28,a:[a[0],ay+(a[0]===P.x?P.y:0),a[1]],b:[b[0],by+(b[0]===P.x?P.y:0),b[1]],h:.7,c,s})}
 let popV=0,popC=0;const pops=[];
 function pop(t,x,y,z){if(quiet||pops.length>14)return;const d=document.createElement('div');d.className='fl';d.textContent=t;$('labels').append(d);pops.push({d,t:0,x,y,z})}
 function fxPlace(l,i,t,v,who){const n=side(l),x=cx(i,n),z=cz(i,n),y=bh()*(l+.5);
@@ -1611,7 +1623,7 @@ function draw(dt){const t=clock;P.panT+=dt;if($('pan').style.display==='block')$
  for(const s of SK){const c=G['_h'+s],u=Math.min(1,S.si[s].hop/sCap(s));if(c&&sN(s)){c.scale.set(.35+u*.55,.1+u*.35,.35+u*.55);c.position.y=1.85+u*.55}}
  if(G._clay){const u=Math.min(1,S.hop/hopCap());G._clay.scale.set(.35+u*.55,.1+u*.35,.35+u*.55);G._clay.position.y=1.85+u*.55}
  /* Flüge */
- let n=0;for(let i=flights.length-1;i>=0;i--){const q=flights[i];q.t+=dt/q.d;if(q.t>=1){if(q.put&&q.e===S.epoch+'_'+S.pyr){{const k=putBlock(q.put[0],q.put[1],typeAt(q.put[0],q.put[1])||q.put[2]);if(k)dirty(blocks,k,1);else dirty(blocks)}if(R()<(q.h>2?1:.6))dust(q.b[0],q.b[1]-.5,q.b[2],q.h>2?8:4,q.h>2?1.9:1.3);if(q.w)sfx('drop',q.b[0],q.b[2])}flights.splice(i,1);if(q.ren&&q.e===S.epoch+'_'+S.pyr){tint(...q.ren);dust(q.b[0],q.b[1],q.b[2],4,1.2)}if(q.nx)q.nx();continue}const u=q.t;const s1=q.s0?q.s0+(q.s-q.s0)*Math.min(1,u*1.25):q.s;setI(fl,n,q.a[0]+(q.b[0]-q.a[0])*u,q.a[1]+(q.b[1]-q.a[1])*u+Math.sin(u*Math.PI)*q.h+(q.y||0),q.a[2]+(q.b[2]-q.a[2])*u,s1*.95,s1*.78,s1*.95,q.h>2?u*6:0);fl.setColorAt(n++,col.setHex(q.c))}fl.count=n;dirty(fl);
+ let n=0;FZ+=dt;bandN=0;for(const q of flights)if(q.bd)bandN++;for(let i=flights.length-1;i>=0;i--){const q=flights[i];q.t+=dt/q.d;if(q.t>=1){if(q.put&&q.e===S.epoch+'_'+S.pyr){{const k=putBlock(q.put[0],q.put[1],typeAt(q.put[0],q.put[1])||q.put[2]);if(k)dirty(blocks,k,1);else dirty(blocks)}if(R()<(q.h>2?1:.6))dust(q.b[0],q.b[1]-.5,q.b[2],q.h>2?8:4,q.h>2?1.9:1.3);if(q.w)sfx('drop',q.b[0],q.b[2])}flights.splice(i,1);if(q.ren&&q.e===S.epoch+'_'+S.pyr){tint(...q.ren);dust(q.b[0],q.b[1],q.b[2],4,1.2)}if(q.bd)bandN--;if(q.nx)q.nx();continue}const u=q.t;const s1=q.s0?q.s0+(q.s-q.s0)*Math.min(1,u*1.25):q.s;setI(fl,n,q.a[0]+(q.b[0]-q.a[0])*u,q.a[1]+(q.b[1]-q.a[1])*u+Math.sin(u*Math.PI)*q.h+(q.y||0),q.a[2]+(q.b[2]-q.a[2])*u,s1*.95,s1*.78,s1*.95,q.h>2?u*6:0);fl.setColorAt(n++,col.setHex(q.c))}fl.count=n;dirty(fl);
  if(!KR.on&&P.in==null&&P.x>27&&S.br.length&&cells&&P.y>(cur-1.2)*bh()){const i=nearest(S.cart.on?S.cart.x:P.x,S.cart.on?S.cart.z:P.z,8);mark.visible=i>=0;if(i>=0){const b=bs();mark.position.set(cx(i,curN),bh()*cur+.06,cz(i,curN));mark.scale.set(b*.94,.08,b*.94)}}else mark.visible=false;
  if(S.neu&&S.br.length&&P.x>27&&!alt(S.br[S.br.length-1])){if((rnT-=dt)<0){rnT=.15;rnQ=renewAt(S.cart.on?[S.cart.x,S.cart.z]:[P.x,P.z],S.cart.on?5.4:4.6,S.br[S.br.length-1])}if(rnQ&&rnQ[0]<cur){const b=bs(),n=side(rnQ[0]);mark.visible=true;mark.position.set(cx(rnQ[1],n),bh()*(rnQ[0]+1)+.05,cz(rnQ[1],n));mark.scale.set(b*1.04,.12,b*1.04)}}
  drawTr(t);
@@ -1678,6 +1690,6 @@ function begin(data){let d=null;try{if(data&&data.s)d=JSON.parse(data.s)}catch(e
 addEventListener('resize',size);if(APP){for(const t of['orientationchange','pageshow'])addEventListener(t,()=>[60,350,900].forEach(q=>setTimeout(size,q)));addEventListener('gesturestart',e=>e.preventDefault())}const dockO=new ResizeObserver(size);dockO.observe($('dock'));dockO.observe($('goal'));dockO.observe($('sa'),{box:'border-box'});
 window.claude?.hot?.snapshot?.(()=>({s:pack()}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(begin);else begin(window.claude?.hot?.data);
-if(window.__test)window.__test({FL:t=>{runL=true;frameL(t)},WZ,weich,testL,testT,get TS(){return TS},glatt,pace,PQ,FP,fpsS,fpsT,zeig,schau:()=>schau,plan,muMap,muN:()=>muN,muCnt,muFull,muWahl,bonus,KR,kStart,kDrop,kFoot,kCap,kRein,kRaus,deko,pyrSheet,malen,kCost,KN,av,setMal:m=>mal=m,tr,place,schatz,alt,altN,depCap,DEPS,toStore,NL,L,get altT(){return altT},OBS:()=>OBS,LB,LOT,val,typ,typeAt,side,renewAt,renew,unlocked,STK,MACH,B,LN,need,power,KGS,abAt,preisF,EIN,schatzK,siteCap:s=>sCap(s),finish,menu,rang,get S(){return S},set S(v){S=v},P,update,draw,best,buy,hire,cost,rebuild,ui,nearest,carry,near,POS,mpos,stored,build,teamSheet,shut,pack,TOTAL,pf,need,bless,quiet:v=>quiet=v,save,take,get cells(){return cells},get cur(){return cur},get curN(){return curN},cell:i=>[cx(i,curN),cz(i,curN)],wages,camera,cartTake,cartDrop,cartCall,height,rampH,X0,PZ,PX,PW,bh,bs,FOOT,rEnd,capB,HS,RECT,setYaw:0,SK,LAND,depN,spos,sN,flightN:()=>flights.length,okAt,setWer,siteBuy,storeCap,molds,menu,render:()=>POST.render(U.uE.value),POST,stop:()=>runL=false,zoom:z=>zoom=z,get lv(){return lv},pan,AU,ren,scene,blocks,look:()=>look,tick:t=>clock=t,bird,fin:()=>finish(),flights,pts3});
+if(window.__test)window.__test({FL:t=>{runL=true;frameL(t)},WZ,weich,testL,testT,get TS(){return TS},glatt,pace,PQ,FP,fpsS,fpsT,zeig,schau:()=>schau,plan,muMap,muN:()=>muN,muCnt,muFull,muWahl,bonus,KR,kStart,kDrop,kFoot,kCap,kRein,kRaus,deko,pyrSheet,malen,kCost,KN,av,setMal:m=>mal=m,tr,place,schatz,alt,altN,depCap,DEPS,toStore,NL,L,get altT(){return altT},OBS:()=>OBS,LB,LOT,val,typ,typeAt,side,renewAt,renew,unlocked,STK,MACH,B,LN,need,power,KGS,abAt,preisF,EIN,schatzK,siteCap:s=>sCap(s),finish,menu,rang,get S(){return S},set S(v){S=v},P,update,draw,best,buy,hire,cost,rebuild,ui,nearest,carry,near,POS,mpos,stored,build,teamSheet,shut,pack,TOTAL,pf,need,bless,quiet:v=>quiet=v,save,take,get cells(){return cells},get cur(){return cur},get curN(){return curN},cell:i=>[cx(i,curN),cz(i,curN)],wages,camera,cartTake,cartDrop,cartCall,height,rampH,X0,PZ,PX,PW,bh,bs,FOOT,rEnd,capB,HS,RECT,setYaw:0,SK,LAND,depN,spos,sN,flightN:()=>flights.length,okAt,setWer,siteBuy,storeCap,molds,menu,render:()=>POST.render(U.uE.value),POST,stop:()=>runL=false,zoom:z=>zoom=z,get lv(){return lv},pan,AU,ren,scene,blocks,look:()=>look,tick:t=>clock=t,bird,fin:()=>finish(),flights,pts3,get BELT(){return BELT}});
 }
 </script><script>if('serviceWorker'in navigator){const w=navigator.serviceWorker;w.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});w.addEventListener('controllerchange',async()=>{try{let n=0;for(const k of await caches.keys()){const x=await caches.match('./',{cacheName:k});if(x)n=Math.max(n,+((await x.text()).match(/FASS=(\d+)/)||[])[1]||0)}if(n>window.__fass&&!sessionStorage.getItem('neu'+n)){sessionStorage.setItem('neu'+n,1);window.__sichern();location.reload()}}catch(e){}})}navigator.storage?.persist?.().catch?.(()=>{})</script></body></html>
