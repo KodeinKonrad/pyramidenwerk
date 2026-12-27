@@ -61,6 +61,7 @@ button:active{transform:scale(.97)}
 #pan u i{position:absolute;top:-4px;width:6px;height:18px;margin-left:-3px;border-radius:3px;background:#fff}
 #arrow{position:fixed;left:0;top:0;width:44px;height:44px;z-index:2;display:none;pointer-events:none}
 #fps{position:fixed;left:calc(8px + var(--l,0px));bottom:calc(6px + var(--b,0px));z-index:2;display:none;pointer-events:none;background:#2a0d05b8;color:#fff3dc;border-radius:10px;padding:4px 9px;font-size:12px;line-height:1.3;font-variant-numeric:tabular-nums}#fps b{color:#ffc93c}#fps small{font-size:10px;opacity:.8}
+.tst{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.tst td,.tst th{padding:4px 2px;text-align:right;border-bottom:1px solid #0002}.tst td:first-child{text-align:left}
 #toast{position:fixed;left:50%;top:128px;transform:translate(-50%,-20px);background:var(--teal);color:#fff;border-radius:16px;padding:10px 18px;font-weight:800;opacity:0;transition:.3s;pointer-events:none;z-index:7;text-align:center;width:max-content;max-width:88%}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #modal{position:fixed;inset:0;background:#3a170e90;display:none;place-items:center;z-index:6;padding:20px}
@@ -198,7 +199,7 @@ button:active{transform:scale(.97)}
 <script src="three.min.js?v=170c6789"></script>
 <script>
 {
-const $=i=>document.getElementById(i), R=Math.random, BARE=!!window.__bare,APP=!!window.__app;
+const $=i=>document.getElementById(i), R=Math.random, BARE=!!window.__bare,APP=!!window.__app,FASS=18;
 /* ---------- Spieldaten: hier wird die Balance eingestellt ---------- */
 const TY=[null,{n:'Lehmziegel',v:2,c:0xb07a50},{n:'Polierte',v:6,c:0xe2c49a},{n:'Glasierte',v:15,c:0x2aa7a0},{n:'Goldene',v:45,c:0xffbe26},{n:'Verzierte',v:110,c:0x2f55cf},{n:'Rubinsteine',v:260,c:0xd01238},{n:'Sonnensteine',v:600,c:0xfff2d6}],TN=TY.length-1,nul=()=>Array(TN+1).fill(0);
 const CLAY=0x7d4a2c;
@@ -479,15 +480,16 @@ function drive(dt,jx,jz){const C=S.cart,l=Math.min(1,Math.hypot(jx,jz)),px=P.x,p
  [C.x,C.z]=cartPos();C.r=P.ry;P.roll=(P.roll||0)+P.v*dt/.52}
 
 const P={x:-18.5,z:11.4,y:0,ry:0,vx:0,vz:0,mv:0,act:0,panT:0};
+const feder=(y,v,h,dt,w)=>{const x=y-h,e=Math.exp(-w*dt),t=(v+w*x)*dt;return[h+(x+t)*e,(v-w*t)*e]};
 const near=(p,r)=>(P.x-p[0])**2+(P.z-p[1])**2<r*r;
 let OBS=[];
 function player(dt,jx,jz){
  const C=S.cart;if(!C.on){const d=Math.hypot(P.x-C.x,P.z-C.z);if(d>2.5)cartFree=true;}
  if(C.on)drive(dt,jx,jz);else{const h0=height(P.x,P.z),l=Math.min(1,Math.hypot(jx,jz)),px=P.x,pz=P.z;P.mv=l;P.v=0;P.ride=0;
- if(l>.05){let sp=pspeed()*l*(Math.abs(h0-P.y)>.15&&!rampH(P.x,P.z)?.62:1)*dt;const n=Math.hypot(jx,jz);P.x+=jx/n*sp;P.z+=jz/n*sp;P.ry=Math.atan2(jx,jz)}
+ if(l>.05){P.st=(P.st??1)+((Math.abs(h0-P.y)>.15&&!rampH(P.x,P.z)?.55:1)-(P.st??1))*Math.min(1,dt*9);let sp=pspeed()*l*P.st*dt;const n=Math.hypot(jx,jz);P.x+=jx/n*sp;P.z+=jz/n*sp;P.ry=Math.atan2(jx,jz)}
  bounds(px,pz);const[bx,bz]=bump(P.x,P.z,.45);P.x+=bx;P.z+=bz}
  P.way=Math.max(0,(P.way||0)-dt);
- const h=height(P.x,P.z);P.y+=(h-P.y)*Math.min(1,dt*(rampH(P.x,P.z)?18:11));S.px=P.x;S.pz=P.z;
+ const h=height(P.x,P.z);[P.y,P.vy]=feder(P.y,P.vy||0,h,dt,rampH(P.x,P.z)?36:20);S.px=P.x;S.pz=P.z;
  if((P.act-=dt)>0)return;
  const cap=capB(),to=C.on?[C.x,C.z]:[P.x,P.z],qk=C.on?.6*flott():1;
  const PT=[POS.clay,...SK.filter(s=>lv('grube'+s)).map(s=>LAND[s].pit)].find(p=>near(p,C.on?2.9:2.1));
@@ -1282,8 +1284,8 @@ function batTick(){if(!BT())return;if(!ls(NKEY)){if(!fragT&&S.cnt>=4&&!sheet&&!P
 const schatzK=(n=lv('palast'))=>n?1000*4**(n-1):0;
 function finish(){modal(`<h2>Pyramide ${S.pyr+1} steht!</h2>${wertH(val())}<p>${fmt(TOTAL())} Steine, und die goldene Spitze sitzt. Mit „Noch anschauen“ kannst du vorher alte Steine tauschen und den Wert steigern. <b>Die nächste ist größer: ${NL(S.pyr+1)} Ebenen und ${fmt(NT(NL(S.pyr+1)))} Steine.</b> Du fängst neu an, aber alles läuft schneller und jeder Stein bringt 50 % mehr. <b>Deine Königsstadt bleibt stehen.</b>${S.coins>=50000?' Übrige Münzen verfallen, bau sie vorher aus.':''}</p><button id="go"><b>Nächste Pyramide beginnen</b></button><button class="alt" id="no">Noch anschauen</button>`,0,'fin');
  $('go').onclick=()=>{const o=S,h=[...o.hs,{p:o.pyr+1,v:val(),q:[...typ],t:Date.now()}];S=fresh(o.pyr+1,o.epoch);S.hs=h;S.snd=o.snd;S.mus=o.mus;S.wer=o.wer;S.total=o.total;S.tut=4;S.kg=o.kg;S.coins=60+schatzK();S.pend=S.stn=lv('stern');S.team=[...o.team].sort((a,b)=>(b.lv||0)*.1+b.c*b.s-(a.lv||0)*.1-a.c*a.s).slice(0,lv('gesinde')).map((h,i)=>({...h,x:i*1.5,z:16,y:0,m:100,load:[],job:null}));rebuild();shut();save(1);ui()};$('no').onclick=shut}
-function menu(){modal(`<h2>Pyramidenwerk</h2><div id="bat">${batH()}</div><p>${fmt(S.total)} Steine gesetzt, ${S.pyr} ${S.pyr===1?'Pyramide':'Pyramiden'} vollendet.${Object.keys(S.bl).length?' Segen: '+BLESS.filter(b=>bl(b[0])).map(b=>b[1]+(bl(b[0])>1?' ×'+bl(b[0]):'')).join(', ')+'.':''}</p>${werSeg()}<p>Mit zwei Fingern zoomst du.</p><div class="two"><button id="mS"><b>Geräusche: ${S.snd?'an':'aus'}</b></button><button id="mM"><b>Musik: ${S.mus?'an':'aus'}</b></button></div><button id="mT"><b>Ton testen</b><span id="mTs">Tippen, dann muss eine Melodie kommen</span></button><button id="mQ"><b>Ansicht: ${quer?'quer':'hoch'}</b>Tippen zum Umschalten</button><button id="mF"><b>Bildrate anzeigen: ${FP.on?'an':'aus'}</b>Zeigt, wie flüssig das Spiel läuft</button>${extra()}<button class="alt" id="mR">Spiel ganz neu starten</button><button class="alt" id="mX">Schließen</button>`,0,'menu');
- werOn(menu);extraOn();batOn();if(BT())sync(1);$('mS').onclick=()=>{S.snd=!S.snd;AU.vol();menu()};$('mM').onclick=()=>{S.mus=!S.mus;AU.vol();menu()};$('mT').onclick=()=>{if(!S.snd&&!S.mus)S.snd=S.mus=true;AU.start();AU.vol();AU.test();setTimeout(()=>{const e=$('mTs');if(e)e.textContent=AU.state==='running'?'Ton läuft. Nichts zu hören? Lautstärke am Handy hochdrehen':'Der Ton ist blockiert, tipp noch einmal'},700)};$('mQ').onclick=()=>{quer=!quer;try{localStorage.setItem('pyramidenwerk-ansicht',quer?'quer':'hoch')}catch(e){}size();menu()};$('mF').onclick=()=>{fpsS(FP.on?0:1);menu()};$('mX').onclick=shut;let sure=0;$('mR').onclick=()=>{if(!sure++){$('mR').textContent='Sicher? Nur die Rangliste bleibt. Nochmal tippen.';return}{const o=S,h=o.cnt>50?[...o.hs,{p:o.pyr+1,v:val(),q:[...typ],t:Date.now(),h:1}]:o.hs;S=fresh(0,o.epoch+1);S.hs=h;S.snd=o.snd;S.mus=o.mus;S.wer=o.wer}rebuild();shut();save(1);ui()}}
+function menu(){modal(`<h2>Pyramidenwerk</h2><div id="bat">${batH()}</div><p>${fmt(S.total)} Steine gesetzt, ${S.pyr} ${S.pyr===1?'Pyramide':'Pyramiden'} vollendet.${Object.keys(S.bl).length?' Segen: '+BLESS.filter(b=>bl(b[0])).map(b=>b[1]+(bl(b[0])>1?' ×'+bl(b[0]):'')).join(', ')+'.':''}</p>${werSeg()}<p>Mit zwei Fingern zoomst du.</p><div class="two"><button id="mS"><b>Geräusche: ${S.snd?'an':'aus'}</b></button><button id="mM"><b>Musik: ${S.mus?'an':'aus'}</b></button></div><button id="mT"><b>Ton testen</b><span id="mTs">Tippen, dann muss eine Melodie kommen</span></button><button id="mQ"><b>Ansicht: ${quer?'quer':'hoch'}</b>Tippen zum Umschalten</button><button id="mF"><b>Bildrate anzeigen: ${FP.on?'an':'aus'}</b>Zeigt, wie flüssig das Spiel läuft</button><button id="mP"><b>Flüssigkeit testen</b>Dauert 25 Sekunden, geh vorher zur Pyramide</button>${extra()}<button class="alt" id="mR">Spiel ganz neu starten</button><button class="alt" id="mX">Schließen</button><p style="text-align:center;opacity:.7">Fassung ${FASS}</p>`,0,'menu');
+ werOn(menu);extraOn();batOn();if(BT())sync(1);$('mS').onclick=()=>{S.snd=!S.snd;AU.vol();menu()};$('mM').onclick=()=>{S.mus=!S.mus;AU.vol();menu()};$('mT').onclick=()=>{if(!S.snd&&!S.mus)S.snd=S.mus=true;AU.start();AU.vol();AU.test();setTimeout(()=>{const e=$('mTs');if(e)e.textContent=AU.state==='running'?'Ton läuft. Nichts zu hören? Lautstärke am Handy hochdrehen':'Der Ton ist blockiert, tipp noch einmal'},700)};$('mQ').onclick=()=>{quer=!quer;try{localStorage.setItem('pyramidenwerk-ansicht',quer?'quer':'hoch')}catch(e){}size();menu()};$('mP').onclick=testL;$('mF').onclick=()=>{fpsS(FP.on?0:1);menu()};$('mX').onclick=shut;let sure=0;$('mR').onclick=()=>{if(!sure++){$('mR').textContent='Sicher? Nur die Rangliste bleibt. Nochmal tippen.';return}{const o=S,h=o.cnt>50?[...o.hs,{p:o.pyr+1,v:val(),q:[...typ],t:Date.now(),h:1}]:o.hs;S=fresh(0,o.epoch+1);S.hs=h;S.snd=o.snd;S.mus=o.mus;S.wer=o.wer}rebuild();shut();save(1);ui()}}
 /* ---------- Kammern und Muster: ein Blatt für die Pyramide ---------- */
 let pTab='k';
 const svgM=(f,w,h)=>{let o='';for(let y=0;y<h;y++)for(let x=0;x<w;x++){const c=f(x,y);if(c)o+=`<rect x="${x}" y="${y}" width="1.03" height="1.03" fill="${hex(MC[c])}"/>`}return`<svg viewBox="0 0 ${w} ${h}" class="mb" style="aspect-ratio:${w}/${h}">${o}</svg>`};
@@ -1379,7 +1381,7 @@ const extra=()=>`${APP?'<button id="mV"><b>Spiel verschicken</b><span id="mVs">J
 const extraOn=()=>{$('mG').onclick=give;$('mE').onclick=()=>put(menu);if($('mV'))$('mV').onclick=send;if($('mI'))$('mI').onclick=()=>install(menu)};
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save(1);AU.pause()}else{if(AU.C)AU.start();const s=(Date.now()-S.ts)/1000;if(s>60&&offline(s)){rebuild();ui()}last=performance.now()}});
-addEventListener('pagehide',()=>save(1));
+addEventListener('pagehide',()=>save(1));window.__fass=FASS;window.__sichern=()=>save(1);
 
 /* ---------- Klang: alles wird im Handy selbst erzeugt, Geräusche, Umgebung und Musik ---------- */
 const AU=(()=>{const SR=44100,raw={},buf={},rnd=R,TAU=Math.PI*2;let C=null,master,sB,mB,aB,rv,amb=null,tm=0;
@@ -1479,8 +1481,8 @@ void main(){vec3 q=texture2D(t,v).rgb;float y=v.y-.46,d=smoothstep(.30,.60,abs(y
 q+=texture2D(b,v).rgb*.26+texture2D(c,v).rgb*.22;q+=vec3(.05,.028,.008)*smoothstep(.35,1.25,v.y+(.5-v.x)*.55)*(1.+e);
 q=aces(q*x);float l=dot(q,vec3(.3,.59,.11));q=mix(vec3(l),q,1.18);q=mix(q,q*q*(3.-2.*q),.2);q+=vec3(-.008,.004,.022)*(1.-l)*(1.-l);
 vec2 w=(v-.5)*vec2(1.,.92);q*=1.-.5*pow(dot(w,w)*1.75,1.35);q=pow(max(q,0.),vec3(1./2.2));q+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(q,1.);}`);
- const rt=(w,h,s)=>new T.WebGLRenderTarget(Math.max(1,w|0),Math.max(1,h|0),{type:T.HalfFloatType,samples:s||0,depthBuffer:!!s,generateMipmaps:false});const pass=(m,to)=>{qm.material=m;ren.setRenderTarget(to);ren.render(qs,qc)};
- let W0=0,H0=0;function dims(){const q=ren.getDrawingBufferSize(new T.Vector2());if(q.x===W0&&q.y===H0)return;W0=q.x;H0=q.y;for(const r of[A,b1,b2,b3,b4])r&&r.dispose();A=rt(W0,H0,4);b1=rt(W0/2,H0/2);b2=rt(W0/2,H0/2);b3=rt(W0/6,H0/6);b4=rt(W0/6,H0/6)}
+ let smp=4;const rt=(w,h,s,d)=>new T.WebGLRenderTarget(Math.max(1,w|0),Math.max(1,h|0),{type:T.HalfFloatType,samples:s||0,depthBuffer:!!(s||d),generateMipmaps:false});const pass=(m,to)=>{qm.material=m;ren.setRenderTarget(to);ren.render(qs,qc)};
+ let W0=0,H0=0;function dims(){const q=ren.getDrawingBufferSize(new T.Vector2());if(q.x===W0&&q.y===H0)return;W0=q.x;H0=q.y;for(const r of[A,b1,b2,b3,b4])r&&r.dispose();A=rt(W0,H0,smp,1);b1=rt(W0/2,H0/2);b2=rt(W0/2,H0/2);b3=rt(W0/6,H0/6);b4=rt(W0/6,H0/6)}
  function render(e){if(!ok){ren.setRenderTarget(null);ren.render(scene,cam);return}
   dims();ren.setRenderTarget(A);ren.render(scene,cam);const au=ren.shadowMap.autoUpdate;ren.shadowMap.autoUpdate=false;
   down.uniforms.t.value=A.texture;down.uniforms.p.value.set(.5/W0,.5/H0);down.uniforms.k.value=0;pass(down,b1);
@@ -1490,7 +1492,7 @@ vec2 w=(v-.5)*vec2(1.,.92);q*=1.-.5*pow(dot(w,w)*1.75,1.35);q=pow(max(q,0.),vec3
  /* Probe beim Start: bleibt das Bild schwarz, wird ohne Veredelung gezeichnet */
  function probe(){if(!ok)return;try{for(const m of[blocks,fl,box,wK,wC,wF,wH,wB,wL,wA])if(!m.instanceColor)m.setColorAt(0,col.setHex(0xffffff));render(0);ren.setRenderTarget(A);ren.compile(scene,cam);ren.setRenderTarget(null);const p=new Uint8Array(4*16);let s=0;for(let i=0;i<4;i++){gl.readPixels(Math.floor(W0*(.2+.2*i)),Math.floor(H0*.4),2,2,gl.RGBA,gl.UNSIGNED_BYTE,p);for(let k=0;k<12;k++)s+=k%4<3?p[k]:0}if(s<60||gl.isContextLost())off()}catch(e){off()}}
  const off=()=>{ok=false;pMat.uniforms.uL.value=0;ren.setRenderTarget(null)};
- return{render,probe,off,get ok(){return ok}}})();
+ return{render,probe,off,kant(n){if(n!==smp){smp=n;W0=0}},get ok(){return ok}}})();
 
 /* ---------- Zeichnen ---------- */
 let last=performance.now(),tU=0,tS=0,tA=0;let shE=23;const sF=new T.Vector3(),sR=new T.Vector3(),sU=new T.Vector3();
@@ -1498,7 +1500,7 @@ addEventListener('pointerup',()=>AU.start(),true);addEventListener('touchend',()
 function draw(dt){const t=clock;P.panT+=dt;if($('pan').style.display==='block')$('panI').style.left=(Math.sin(P.panT*2.2)*.5+.5)*100+'%';
  bn=0;mi=mc=mh=0;ci=0;P.dig=Math.max(0,(P.dig||0)-dt*3);P.ph=(P.ph||0)+dt*(P.mv>.05?6+7*P.mv:3);if(S.cart.on&&P.v>2&&P.y<.1&&R()<dt*P.v*1.6)dust(S.cart.x,0,S.cart.z,1,.7);if(P.ride&&R()<dt*26)dust(S.cart.x-Math.sin(P.ry),P.y,S.cart.z,1,1);
  {const k=cur+'_'+S.pyr+'_'+S.epoch;if(k!==rampK){rampK=k;buildRamp()}tueren()}
- {const C=S.cart,h=height(C.x,C.z),y=C.on?h:h;P.cy=P.cy==null||Math.abs(P.cy-y)>9?y:P.cy+(y-P.cy)*Math.min(1,dt*13);let tl=0;if(C.on)tl=-Math.atan2(P.cy-P.y,CL0);else if(rampH(C.x,C.z))tl=-Math.atan2(rTop()*bh(),rEnd()-X0+RF)*Math.sin(C.r);P.tl=(P.tl||0)+(Math.max(-.6,Math.min(.6,tl))-(P.tl||0))*Math.min(1,dt*12);const jl=C.on&&P.v>1?Math.abs(Math.sin(clock*17))*.02*Math.min(2,P.v/4):0;cartAt(C.x,P.cy+jl,C.z,C.r,P.tl,1.12*(1+.03*Math.max(0,lv('karre')-KS)),P.roll||0,C.on?S.br:C.br,C.on?S.clay/clayCap():0);
+ {const C=S.cart,h=height(C.x,C.z),y=C.on?h:h;if(P.cy==null||Math.abs(P.cy-y)>9){P.cy=y;P.cv=0}else[P.cy,P.cv]=feder(P.cy,P.cv||0,y,dt,24);let tl=0;if(C.on)tl=-Math.atan2(P.cy-P.y,CL0);else if(rampH(C.x,C.z))tl=-Math.atan2(rTop()*bh(),rEnd()-X0+RF)*Math.sin(C.r);P.tl=(P.tl||0)+(Math.max(-.6,Math.min(.6,tl))-(P.tl||0))*Math.min(1,dt*12);const jl=C.on&&P.v>1?Math.abs(Math.sin(clock*17))*.02*Math.min(2,P.v/4):0;cartAt(C.x,P.cy+jl,C.z,C.r,P.tl,1.12*(1+.03*Math.max(0,lv('karre')-KS)),P.roll||0,C.on?S.br:C.br,C.on?S.clay/clayCap():0);
  const rd=P.ride?.34:0;P.rd=(P.rd||0)+(rd-(P.rd||0))*Math.min(1,dt*10);const f=P.rd*1.1;man(P.x+Math.sin(P.ry)*f,P.y+P.rd,P.z+Math.cos(P.ry)*f,P.ry,1.42,0x1f9d95,0xfff3dc,P.ph+(P.dig?t*8:0),P.mv>.05&&!P.ride,P.dig>0,C.on?[]:S.br,C.on?0:S.clay/carry(),C.on)}
  for(const h of S.team){h.ph=(h.ph||R()*6)+dt*(h.go?9*Math.min(1.5,h.sp/2.7):h.work?8:3);man(h.x,h.y||0,h.z,h.ry||0,1.18,h.r===2?0xffbe26:CL[(h.n.length+h.c)%4],h.r===2?0xffdf8a:strike?0xc9b79a:0xf3dfba,h.ph,h.go,h.work,h.cart?[]:h.load||[],0,h.cart);if(h.cart){const X=h.x+Math.sin(h.ry||0)*1.32,Z=h.z+Math.cos(h.ry||0)*1.32,y=height(X,Z);h.cy=h.cy==null||Math.abs(h.cy-y)>6?y:h.cy+(y-h.cy)*Math.min(1,dt*10);h.rl=(h.rl||0)+(h.go?h.sp*2.1*dt/.45:0);cartAt(X,h.cy,Z,h.ry||0,-Math.max(-.6,Math.min(.6,Math.atan2(h.cy-(h.y||0),1.32))),.92,h.rl,h.load||[],0,16)}}
  for(let i=0;i<lv('graeber');i++){const a=[2.4,.4,4.2][i],p=POS.clay;man(p[0]-1+Math.cos(a)*1.15,.08,p[1]+Math.sin(a)*2.1,-a-1.57,1.12,CL[i+1],0xf3dfba,t*8+i*2,false,true,[],0)}
@@ -1539,14 +1541,14 @@ function draw(dt){const t=clock;P.panT+=dt;if($('pan').style.display==='block')$
  if((tU+=dt)>.2){tU=0;ui();if(S.pend>0&&!sheet&&cells&&P.mv<.05&&!KR.on)bless()}
  if((tS+=dt)>5){tS=0;save();batTick()}}
 let runL=true;
-function frameL(now){if(!runL)return;requestAnimationFrame(frameL);const r=(now-last)/1000;last=now;if(document.hidden)return;const a0=performance.now(),dt=glatt(r),[a,b]=stick();update(dt,sheet?0:a,sheet?0:b);draw(dt);POST.render(U.uE.value);pace(r);fpsT(r,performance.now()-a0)}
+function frameL(now){if(!runL)return;requestAnimationFrame(frameL);if(HZ.halb&&!TS&&(HZ.k^=1))return;const r=(now-last)/1000;last=now;if(document.hidden)return;const a0=performance.now(),dt=glatt(r),[a,b]=stick();update(dt,sheet?0:a,sheet?0:b);draw(dt);if(!TS||TS.i<0||TL[TS.i][0]!=='nichts')POST.render(U.uE.value);const j=performance.now()-a0;if(TS)testT(r,j);else{pace(r);fpsT(r,j)}}
 /* Der Browser meldet die Bildzeiten etwas zittrig. Bewegt wird im echten Takt des Bildschirms, der Rest wird sanft ausgeglichen */
-const TK={r:[],i:0,iv:1/60,e:0};function glatt(r){if(!(r>0&&r<.1)){TK.e=0;return Math.min(.1,Math.max(0,r||0))}TK.r[TK.i++%60]=r;if(TK.i%20===0){const q=[...TK.r].sort((a,b)=>a-b)[TK.r.length>>2];TK.iv=[1/120,1/90,1/60,1/30].find(v=>Math.abs(q/v-1)<.09)||0}const v=TK.iv;if(!v)return r;const d=Math.max(1,Math.round(r/v))*v;TK.e+=r-d;const c=Math.max(-v*.08,Math.min(v*.08,TK.e*.1));TK.e-=c;return d+c}
+const HZ={halb:0,k:0},TK={r:[],i:0,iv:1/60,e:0};function glatt(r){if(!(r>0&&r<.1)){TK.e=0;return Math.min(.1,Math.max(0,r||0))}TK.r[TK.i++%60]=r;if(TK.i%20===0){const q=[...TK.r].sort((a,b)=>a-b)[TK.r.length>>2];TK.iv=[1/120,1/90,1/60,1/30].find(v=>Math.abs(q/v-1)<.09)||0}const v=TK.iv;if(!v)return r;const d=Math.max(1,Math.round(r/v))*v;TK.e+=r-d;const c=Math.max(-v*.08,Math.min(v*.08,TK.e*.1));TK.e-=c;return d+c}
 /* Fehlen Bilder, wird etwas gröber gerechnet, aber nur wenn das wirklich hilft. Läuft es lange glatt, wird es wieder feiner */
 const PR=[2,1.75,1.5,1.25],PQ={n:-120,s:0,lv:0,was:0,bad:0,no:0,ok:0,up:3600,try:0,fr:0};
-function pace(dt){if(!(dt>0&&dt<.05))return;if(++PQ.n<=0)return;PQ.s+=dt;if(PQ.n<90)return;const m=PQ.s/PQ.n,D=devicePixelRatio||1,Z=1/60,go=d=>{PQ.lv+=d;PQ.n=-20;PQ.bad=PQ.ok=0;ren.setPixelRatio(Math.min(PR[PQ.lv],D));size();try{localStorage.setItem('pyramidenwerk-schaerfe',PQ.lv)}catch(e){}};PQ.n=PQ.s=0;
- if(PQ.was){const w=PQ.was;PQ.was=0;if(m>w-(w-Z)*.3){if(PQ.lv<3&&D>PR[PQ.lv+1]){PQ.was=w;go(1);return}PQ.no++;go(PQ.fr-PQ.lv);PQ.n=-1800*PQ.no;return}}
- if(m>.0175){PQ.ok=0;PQ.bad+=m>.021?2:1;if(PQ.try){PQ.try=0;PQ.up*=3}if(PQ.bad>1&&PQ.no<2&&PQ.lv<3&&D>PR[PQ.lv+1]){PQ.was=m;PQ.fr=PQ.lv;go(1)}else if(PQ.bad>1)PQ.bad=1;return}
+function pace(dt){if(!(dt>0&&dt<.05))return;if(++PQ.n<=0)return;PQ.s+=dt;if(PQ.n<90)return;const m=PQ.s/PQ.n,D=devicePixelRatio||1,hi=TK.iv>0&&TK.iv<.0125,Z=hi?1/120:1/60,go=d=>{PQ.lv+=d;PQ.n=-20;PQ.bad=PQ.ok=0;ren.setPixelRatio(Math.min(PR[PQ.lv],D));size();try{localStorage.setItem('pyramidenwerk-schaerfe',PQ.lv)}catch(e){}};PQ.n=PQ.s=0;
+ if(PQ.was&&PQ.hi!==hi){PQ.was=0;return}if(PQ.was){const w=PQ.was;PQ.was=0;if(hi?m>Z*1.05:m>w-(w-Z)*.3){if(PQ.lv<3&&D>PR[PQ.lv+1]){PQ.was=w;go(1);return}go(PQ.fr-PQ.lv);if(PQ.hi){HZ.halb=1;TK.r=[];TK.iv=1/60;PQ.n=-120;return}PQ.no++;PQ.n=-1800*PQ.no;return}}
+ if(m>Z*1.05){PQ.ok=0;PQ.bad+=m>Z*1.26?2:1;if(PQ.try){PQ.try=0;PQ.up*=3}if(PQ.bad>1&&PQ.no<2&&PQ.lv<3&&D>PR[PQ.lv+1]){PQ.was=m;PQ.fr=PQ.lv;PQ.hi=hi;go(1)}else if(PQ.bad>1)PQ.bad=1;return}
  PQ.bad=0;PQ.ok+=90;if(PQ.lv&&PQ.ok>=PQ.up){go(-1);PQ.try=1}}
 try{const v=+localStorage.getItem('pyramidenwerk-schaerfe')||0;if(v>0&&v<4){PQ.lv=v;ren.setPixelRatio(Math.min(PR[v],devicePixelRatio||1))}}catch(e){}
 /* Bildrate: im Menü einschaltbar, zählt ab dem Einschalten */
@@ -1554,12 +1556,24 @@ const FP={on:0,t0:0,n0:0,j:0};const fpsN=()=>Object.assign(FP,{t:0,n:0,pt:0,pn:0
 const fpsP=()=>{$('fps').style.bottom=VW>VH?'':$('dock').offsetHeight+10+'px'};
 function fpsS(v){FP.on=v;fpsN();$('fps').style.display=v?'block':'none';$('fps').textContent=v?'Bildrate wird gemessen':'';fpsP();try{localStorage.setItem('pyramidenwerk-bildrate',v?1:0)}catch(e){}}
 function fpsT(r,j){if(!FP.on||sheet||!(r>0&&r<.5))return;FP.t+=r;FP.n++;FP.t0+=r;FP.n0++;FP.j+=(j-FP.j)*.05;if(r>.025)FP.h++;if(P.x>27){FP.pt+=r;FP.pn++}if(FP.t0<.5)return;fpsP();const z=(a,b)=>Math.round(a/b),k=v=>v.toFixed(1).replace('.',',');$('fps').innerHTML=`<b>${z(FP.n0,FP.t0)}</b> Bilder pro Sekunde<br>Schnitt <b>${z(FP.n,FP.t)}</b>${FP.pt>3?` · Pyramide <b>${z(FP.pn,FP.pt)}</b>`:''}<br><small>Ruckler ${k(FP.h/FP.n*100)} % · Schärfe ${Math.round(PR[PQ.lv]*50)} · Rechnen ${k(FP.j)}</small>`;FP.t0=FP.n0=0}
+/* Selbsttest: schaltet der Reihe nach Teile des Bildes ab und misst, was das Handy bremst. Der Spielstand bleibt unberührt */
+const TL=[['alles','Spiel normal'],['grob','Halbe Schärfe'],['schatten','Ohne Schatten'],['kanten','Ohne Kantenglättung'],['boden','Ohne Sandboden'],['nichts','Ganz ohne Bild']];let TS=null;
+function testX(k){const pr=Math.min(k==='grob'?1:PR[PQ.lv],devicePixelRatio||1);if(ren.getPixelRatio()!==pr){ren.setPixelRatio(pr);size()}ren.shadowMap.autoUpdate=k!=='schatten';POST.kant(k==='kanten'?0:4);for(const c of scene.children)if(c.isMesh&&c.renderOrder===1)c.visible=k!=='boden'}
+function testL(){shut();show=null;schau=0;TS={i:-1,t:0,o:[]};testN()}
+function testN(){const i=++TS.i;TS.t=TS.n=TS.h=TS.j=TS.w=0;if(i>=TL.length){const o=TS.o;TS=null;testX('');fpsP();if(!FP.on)$('fps').style.display='none';fpsN();testE(o);return}testX(TL[i][0]);$('fps').style.display='block';fpsP();$('fps').innerHTML=`Test läuft: <b>${i+1} von ${TL.length}</b><br>${TL[i][1]}`}
+function testT(r,j){if(!(r>0&&r<1))return;if((TS.w+=r)<.8)return;TS.t+=r;TS.n++;TS.j+=j;if(r>.025)TS.h++;if(TS.t>=3){TS.o.push([TL[TS.i][1],TS.n/TS.t,TS.h/TS.n*100,TS.j/TS.n]);testN()}}
+function testE(o){const f=v=>v.toFixed(1).replace('.',','),a=o[0],z=o.at(-1);let t;
+ if(a[1]>=70)t='Das Spiel läuft mit mehr als 60 Bildern pro Sekunde.';
+ else if(a[1]>=57&&a[2]<3)t='Dein Handy schafft das Spiel ohne Ruckler. 60 Bilder pro Sekunde sind für Spiele im Browser meist die Grenze, auch wenn der Bildschirm 120 könnte.'+(IOS?'</p><p><b>So gehen 120:</b> Einstellungen, Apps, Safari, ganz unten Erweitert, Feature Flags, dort „Prefer Page Rendering Updates near 60fps“ ausschalten. Danach das Spiel ganz schließen und neu öffnen.':'');
+ else if(z[1]<50)t='Das Handy selbst bremst, auch ganz ohne Bild. Meist ist es heiß oder im Stromsparmodus.';
+ else t='Hier fehlen Bilder. Die Zeilen zeigen, was am meisten bremst.';
+ modal(`<h2>Ergebnis</h2><p>${t}</p><table class="tst"><tr><th></th><th>Bilder/s</th><th>Ruckler</th><th>Rechnen</th></tr>${o.map(q=>`<tr><td>${q[0]}</td><td><b>${Math.round(q[1])}</b></td><td>${f(q[2])} %</td><td>${f(q[3])}</td></tr>`).join('')}</table><p><small>Fassung ${FASS} · ${VW}×${VH}×${devicePixelRatio||1} · Schärfe ${Math.round(PR[PQ.lv]*50)} · ${fmt(S.cnt)} Steine</small></p><button id="mX"><b>Fertig</b>Mach vorher ein Bildschirmfoto</button>`,0,'test');$('mX').onclick=shut}
 try{if(localStorage.getItem('pyramidenwerk-bildrate')==='1')fpsS(1)}catch(e){}
 function begin(data){let d=null;try{if(data&&data.s)d=JSON.parse(data.s)}catch(e){}if(!ok(d))try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  if(ok(d)){take(d);if(APP&&!HOME&&codeIn(location.search)&&matchMedia('(pointer:coarse)').matches)welcome()}else{rebuild();ui();if(APP)welcome()}size();camera(-1);draw(.001);POST.probe();$('wait').remove();last=performance.now();requestAnimationFrame(frameL);setTimeout(AU.idle,400)}
 addEventListener('resize',size);if(APP){for(const t of['orientationchange','pageshow'])addEventListener(t,()=>[60,350,900].forEach(q=>setTimeout(size,q)));addEventListener('gesturestart',e=>e.preventDefault())}const dockO=new ResizeObserver(size);dockO.observe($('dock'));dockO.observe($('goal'));dockO.observe($('sa'),{box:'border-box'});
 window.claude?.hot?.snapshot?.(()=>({s:pack()}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(begin);else begin(window.claude?.hot?.data);
-if(window.__test)window.__test({glatt,pace,PQ,FP,fpsS,fpsT,zeig,schau:()=>schau,plan,muMap,muN:()=>muN,muCnt,muFull,muWahl,bonus,KR,kStart,kDrop,kFoot,kCap,kRein,kRaus,deko,pyrSheet,malen,kCost,KN,av,setMal:m=>mal=m,tr,place,schatz,alt,altN,depCap,DEPS,toStore,NL,L,get altT(){return altT},OBS:()=>OBS,LB,LOT,val,typ,typeAt,side,renewAt,renew,unlocked,STK,MACH,B,LN,need,power,KGS,abAt,preisF,EIN,schatzK,siteCap:s=>sCap(s),finish,menu,rang,get S(){return S},set S(v){S=v},P,update,draw,best,buy,hire,cost,rebuild,ui,nearest,carry,near,POS,mpos,stored,build,teamSheet,shut,pack,TOTAL,pf,need,bless,quiet:v=>quiet=v,save,take,get cells(){return cells},get cur(){return cur},get curN(){return curN},cell:i=>[cx(i,curN),cz(i,curN)],wages,camera,cartTake,cartDrop,cartCall,height,rampH,X0,PZ,PX,PW,bh,bs,FOOT,rEnd,capB,HS,RECT,setYaw:0,SK,LAND,depN,spos,sN,flightN:()=>flights.length,okAt,setWer,siteBuy,storeCap,molds,menu,render:()=>POST.render(U.uE.value),POST,stop:()=>runL=false,zoom:z=>zoom=z,get lv(){return lv},pan,AU,ren,scene,blocks,look:()=>look,tick:t=>clock=t,bird,fin:()=>finish(),flights,pts3});
+if(window.__test)window.__test({testL,testT,get TS(){return TS},glatt,pace,PQ,FP,fpsS,fpsT,zeig,schau:()=>schau,plan,muMap,muN:()=>muN,muCnt,muFull,muWahl,bonus,KR,kStart,kDrop,kFoot,kCap,kRein,kRaus,deko,pyrSheet,malen,kCost,KN,av,setMal:m=>mal=m,tr,place,schatz,alt,altN,depCap,DEPS,toStore,NL,L,get altT(){return altT},OBS:()=>OBS,LB,LOT,val,typ,typeAt,side,renewAt,renew,unlocked,STK,MACH,B,LN,need,power,KGS,abAt,preisF,EIN,schatzK,siteCap:s=>sCap(s),finish,menu,rang,get S(){return S},set S(v){S=v},P,update,draw,best,buy,hire,cost,rebuild,ui,nearest,carry,near,POS,mpos,stored,build,teamSheet,shut,pack,TOTAL,pf,need,bless,quiet:v=>quiet=v,save,take,get cells(){return cells},get cur(){return cur},get curN(){return curN},cell:i=>[cx(i,curN),cz(i,curN)],wages,camera,cartTake,cartDrop,cartCall,height,rampH,X0,PZ,PX,PW,bh,bs,FOOT,rEnd,capB,HS,RECT,setYaw:0,SK,LAND,depN,spos,sN,flightN:()=>flights.length,okAt,setWer,siteBuy,storeCap,molds,menu,render:()=>POST.render(U.uE.value),POST,stop:()=>runL=false,zoom:z=>zoom=z,get lv(){return lv},pan,AU,ren,scene,blocks,look:()=>look,tick:t=>clock=t,bird,fin:()=>finish(),flights,pts3});
 }
-</script><script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch?.(()=>{})</script></body></html>
+</script><script>if('serviceWorker'in navigator){const w=navigator.serviceWorker;w.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});w.addEventListener('controllerchange',async()=>{try{let n=0;for(const k of await caches.keys()){const x=await caches.match('./',{cacheName:k});if(x)n=Math.max(n,+((await x.text()).match(/FASS=(\d+)/)||[])[1]||0)}if(n>window.__fass&&!sessionStorage.getItem('neu'+n)){sessionStorage.setItem('neu'+n,1);window.__sichern();location.reload()}}catch(e){}})}navigator.storage?.persist?.().catch?.(()=>{})</script></body></html>
