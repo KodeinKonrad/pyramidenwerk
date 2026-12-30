@@ -1,7 +1,7 @@
 // Raketenwerk, Teil 1: Spieldaten und die Fabrik selbst (ohne Bild)
 const RW={};
 {
-const N=100,P=20,MI=50,DX=[1,0,-1,0],DY=[0,1,0,-1];
+const N=150,P=30,MI=75,DX=[1,0,-1,0],DY=[0,1,0,-1];
 // ---- Waren ---- Reihenfolge nicht ändern: Nummern stehen im Spielstand
 const W=['eisen','kupfer','sand','kohle','platte','draht','glas','motor','chip','stahl','robo','trieb','kuppel','titan','oel','titanp','plast','sprit','kabel','rechner','huelle','solar','antrieb'],
  NAME=['Eisenerz','Kupfererz','Sand','Kohle','Platten','Draht','Glas','Motoren','Chips','Stahl','Roboter','Triebwerke','Kuppeln','Titanerz','Öl','Titanplatten','Kunststoff','Treibstoff','Kabel','Rechner','Hüllen','Solarzellen','Ionenantriebe'],
@@ -12,13 +12,14 @@ const REZ={ofen:[[k('eisen'),ID.platte],[k('kupfer'),ID.draht],[k('sand'),ID.gla
  mont:[[k('rechner','trieb'),ID.antrieb],[k('chip','kabel'),ID.rechner],[k('titanp','plast'),ID.huelle],[k('glas','chip'),ID.solar],[k('motor','chip'),ID.robo],[k('stahl','motor'),ID.trieb],[k('stahl','glas'),ID.kuppel],[k('draht','plast'),ID.kabel],[k('platte','draht'),ID.motor],[k('draht','glas'),ID.chip],[k('platte','kohle'),ID.stahl]]};
 const BAU={bohr:{n:'Bohrer',k:{platte:4},z:2},ofen:{n:'Ofen',k:{platte:8},z:1.5},mont:{n:'Monteur',k:{platte:10,draht:10},z:2.4},raff:{n:'Raffinerie',k:{stahl:15,motor:8},z:2},port:{n:'Drohnenport',k:{platte:20,motor:6,chip:10},z:0}};
 const NUTZT={};for(const t in REZ){const u=NUTZT[t]=new Uint8Array(KN);for(const[a]of REZ[t])for(const w of a)u[w]=1}
-// ---- Karte ---- 5 mal 5 Grundstücke zu 20 mal 20 Feldern, das Lager in der Mitte
-// Die Karte war bis Fassung 3 halb so breit. weit() sagt, wo eine alte Spalte oder Zeile jetzt liegt; dazwischen ist neuer Platz
-const weit=x=>{const q=x/10|0,r=x%10;return q!==2?q*20+5+r:r<4?42+r:r<6?45+r:48+r};
-const erz=new Int8Array(N*N).fill(-1),voll=(w,x,y,b,h)=>{for(let j=0;j<h;j++)for(let i=0;i<b;i++)erz[(y+j)*N+x+i]=ID[w]},blk=(w,x,y,b,h)=>voll(w,weit(x),weit(y),weit(x+b-1)-weit(x)+1,weit(y+h-1)-weit(y)+1);
+// ---- Karte ---- 5 mal 5 Grundstücke zu 30 mal 30 Feldern, das Lager in der Mitte
+// Die Karte ist zweimal gewachsen: 50 Felder breit bis Fassung 3 (ver 2), 100 bis Fassung 5 (ver 3), jetzt 150 (ver 4). weit1() und weit2() sagen, wo eine alte Spalte oder Zeile danach liegt; dazwischen ist neuer Platz. Nie ändern, sonst passen alte Spielstände nicht mehr
+const M=100,weit1=x=>{const q=x/10|0,r=x%10;return q!==2?q*20+5+r:r<4?42+r:r<6?45+r:48+r},weit2=x=>{const q=x/20|0;return q!==2?q*30+5+x%20:x<47?x+23:x<49?x+24:x<51?x+25:x<53?x+26:x+27},weit=x=>weit2(weit1(x));
+const erz=new Int8Array(N*N).fill(-1),e1=new Int8Array(M*M).fill(-1),voll=(w,x,y,b,h)=>{for(let j=0;j<h;j++)for(let i=0;i<b;i++)e1[(y+j)*M+x+i]=ID[w]},blk=(w,x,y,b,h)=>voll(w,weit1(x),weit1(y),weit1(x+b-1)-weit1(x)+1,weit1(y+h-1)-weit1(y)+1);
 for(const q of[['eisen',21,21,2,2],['eisen',23,21,1,1],['kupfer',27,27,2,2],['kupfer',27,26,1,1],['sand',34,23,3,3],['kohle',13,23,3,3],['eisen',23,12,4,3],['kupfer',23,35,4,3],['sand',12,12,3,2],['kupfer',16,15,2,3],['kohle',35,12,3,2],['eisen',31,15,2,3],['eisen',12,36,3,2],['sand',16,31,2,3],['kohle',35,36,3,2],['kupfer',31,32,2,3],
- ['titan',3,3,4,3],['oel',13,3,3,3],['eisen',22,2,5,4],['titan',33,4,3,3],['oel',43,3,4,3],['kupfer',3,13,3,4],['kohle',43,13,4,4],['oel',3,24,3,3],['titan',44,23,3,4],['sand',3,33,4,4],['eisen',43,34,4,3],['oel',3,43,4,3],['titan',13,44,4,3],['kupfer',23,44,4,4],['oel',34,44,3,3],['titan',43,43,4,4]])blk(...q);voll('eisen',43,43,4,4);voll('kupfer',53,53,4,4);
-const LAGER=new Uint8Array(N*N);for(const[x,y]of[[49,49],[50,49],[49,50],[50,50]])LAGER[y*N+x]=1;
+ ['titan',3,3,4,3],['oel',13,3,3,3],['eisen',22,2,5,4],['titan',33,4,3,3],['oel',43,3,4,3],['kupfer',3,13,3,4],['kohle',43,13,4,4],['oel',3,24,3,3],['titan',44,23,3,4],['sand',3,33,4,4],['eisen',43,34,4,3],['oel',3,43,4,3],['titan',13,44,4,3],['kupfer',23,44,4,4],['oel',34,44,3,3],['titan',43,43,4,4]])blk(...q);voll('eisen',43,43,4,4);voll('kupfer',53,53,4,4);for(let y=0;y<M;y++)for(let x=0;x<M;x++)erz[weit2(y)*N+weit2(x)]=e1[y*M+x];
+for(const[a,b]of[[1,N],[N,1]])for(let j=0;j<N;j++)for(let q=0;q<M-1;q++){const u=weit2(q),v=weit2(q+1),w=erz[u*a+j*b];if(v-u>1&&v-u<4&&w>=0&&w===erz[v*a+j*b])for(let g=u+1;g<v;g++)erz[g*a+j*b]=w} // Lücken mitten in einem Feld füllen
+const LAGER=new Uint8Array(N*N);for(const[x,y]of[[74,74],[75,74],[74,75],[75,75]])LAGER[y*N+x]=1;
 const par=i=>((i/N|0)/P|0)*5+(i%N/P|0),ring=p=>Math.max(Math.abs(p%5-2),Math.abs((p/5|0)-2));
 const nach=(i,d)=>{const x=i%N+DX[d],y=(i/N|0)+DY[d];return x<0||y<0||x>=N||y>=N?-1:y*N+x};
 // ---- Missionen ----
@@ -76,7 +77,7 @@ E.step=dt=>{E.zeit+=dt;if((binT-=dt)<=0){binT=5;bins.push(new Float64Array(KN));
 // Baumaterial: Drohnen lassen immer etwas im Lager, damit man weiterbauen kann
 const GR={4:120,5:120,7:50,8:50,9:50};let rl=-1,rm=-1,rt={};E.rest=k=>{if(rl!==S.land.length||rm!==S.mi){rl=S.land.length;rm=S.mi;rt={...GR};for(const p of[7,0]){if(S.land.length>=25||(p===0&&!E.landOk(0))||(p===7&&S.land.length>=9))continue;const ko=E.landK(p);for(const w in ko)rt[ID[w]]=Math.max(rt[ID[w]]||0,ko[w])}}return rt[k]||0};
 // Drohnen: bringen die gewünschte Ware aus dem Lager und nehmen mit, was am Port ankommt
-function port(c,dt){const L=E.ladung(),anz=2+((S.f.drohne||0)>>1),dist=Math.max(1,Math.hypot(c.x-MI,c.y-MI)),v=9.5*(1+.15*(S.f.drohne||0))/dist*dt;while(c.dr.length<anz)c.dr.push({p:0,s:0,w:c.dr.length*.5,k:-1,n:0,l:[]});
+function port(c,dt){const L=E.ladung(),anz=2+((S.f.drohne||0)>>1),dist=Math.max(1,Math.hypot(c.x-MI,c.y-MI)),v=14*(1+.15*(S.f.drohne||0))/dist*dt;while(c.dr.length<anz)c.dr.push({p:0,s:0,w:c.dr.length*.5,k:-1,n:0,l:[]});
  let unt=0,hol=0;for(const d of c.dr)if(d.s===1){unt+=d.n;hol++}c.z=0;
  for(const d of c.dr){if(d.s===0){if((d.w-=dt)>0)continue;const re=E.rest(c.r),kann=c.r>=0&&E.v[c.r]>=1+re&&c.aus.length+unt<L+6;if(kann||(c.ein.length>hol*L)){d.s=1;d.p=0;d.k=c.r;d.n=0;if(kann){d.n=Math.min(L,Math.floor(E.v[c.r]-re));E.v[c.r]-=d.n;bins[bins.length-1][c.r]-=d.n;unt+=d.n}hol++}else d.w=.4}
   else if(d.s===1){c.z=1;if((d.p+=v)>=1){d.p=1;for(let i=0;i<d.n;i++)c.aus.push(d.k);d.n=0;d.l=c.ein.splice(0,L);d.k=d.l.length?d.l[0]:-1;d.s=2}}
@@ -103,14 +104,14 @@ const T={band:'b',kreuz:'x',bohr:'d',ofen:'o',mont:'m',raff:'r',port:'p'},TT={};
 E.packen=()=>{let s='';for(const c of E.Z)if(c)s+=c.i.toString(36)+'.'+T[c.t]+c.o.join('')+(c.r>=0?'_'+c.r:'')+';';return s};
 E.laden=(s,um)=>{const alt=um?E.Z:[],Z=E.Z=new Array(N*N).fill(null);for(const q of s.split(';')){if(!q)continue;const[a,b]=q.split('.'),i=parseInt(a,36),[m,r]=b.slice(1).split('_'),t=TT[b[0]],o=[...m].map(Number),v=alt[i];if(!t||i>=N*N)continue;if(v&&v.t===t){v.o=o;v.r=r===undefined?-1:+r;if(v.t==='band'&&v.k>=0&&!o.includes(v.q))v.q=o[0];Z[i]=v}else Z[i]=E.neuC(i,t,o,r===undefined?-1:+r)}E.neu()};
 E.stand=()=>{const v={};for(let k=0;k<KN;k++)if(E.v[k]>=1)v[W[k]]=Math.floor(E.v[k]);return{...S,v,z:E.packen()}};
-E.frisch=()=>({ver:3,v:{platte:40},ges:{},z:'',land:[12],f:{},pk:{},mi:0,rak:0,ziel:0,rat:{},au:[],st:0,zeit:Date.now(),spiel:0});
+E.frisch=()=>({ver:4,v:{platte:40},ges:{},z:'',land:[12],f:{},pk:{},mi:0,rak:0,ziel:0,rat:{},au:[],st:0,zeit:Date.now(),spiel:0});
 // Spielstand aus der Probe übernehmen: Die Karte ist rundherum um 10 Felder gewachsen
 E.alt=a=>{const s=E.frisch();s.v=a.v||{};s.ges=a.ges||{};s.f=a.f||{};s.rat=a.rat||{};s.ziel=Math.min(9,a.ziel||0);s.zeit=a.zeit;s.rak=Math.min(4,a.rak||0);if(a.rak>=5){s.mi=1;s.rak=0}s.ver=2;s.land=(a.land||[4]).map(p=>((p/3|0)+1)*5+p%3+1);
  for(const i in a.z){const c=a.z[i],n=((i/30|0)+10)*50+i%30+10;if(T[c.t])s.z+=n.toString(36)+'.'+T[c.t]+(c.o||[]).join('')+';'}return s};
 // Fabrik von der alten Karte auf die weite Karte bringen. Neue Lücken in Bändern werden mit Band geschlossen
-E.weiten=z=>{const A=50,Z=new Array(A*A).fill(null),L=i=>{const x=i%A,y=i/A|0;return x>23&&x<26&&y>23&&y<26},na=(i,d)=>{const x=i%A+DX[d],y=(i/A|0)+DY[d];return x<0||y<0||x>=A||y>=A?-1:y*A+x};for(const q of z.split(';')){if(!q)continue;const[a,b]=q.split('.'),i=parseInt(a,36),[m,r]=b.slice(1).split('_');if(i<A*A)Z[i]={t:b[0],o:[...m].map(Number),r}}
- const fliesst=(i,d)=>{for(let n=0;n<A;n++){const c=i>=0&&Z[i];if(!c)return false;if(c.t!=='x')return c.o.includes(d);i=na(i,(d+2)%4)}return false};let s='';const neu=(x,y,t,o,r)=>s+=(y*N+x).toString(36)+'.'+t+o+(r===undefined?'':'_'+r)+';';
+E.weiten=(z,A,B,weit)=>{const lm=A/2,Z=new Array(A*A).fill(null),L=i=>{const x=i%A,y=i/A|0;return x>=lm-1&&x<=lm&&y>=lm-1&&y<=lm},na=(i,d)=>{const x=i%A+DX[d],y=(i/A|0)+DY[d];return x<0||y<0||x>=A||y>=A?-1:y*A+x};for(const q of z.split(';')){if(!q)continue;const[a,b]=q.split('.'),i=parseInt(a,36),[m,r]=b.slice(1).split('_');if(i<A*A)Z[i]={t:b[0],o:[...m].map(Number),r}}
+ const fliesst=(i,d)=>{for(let n=0;n<A;n++){const c=i>=0&&Z[i];if(!c)return false;if(c.t!=='x')return c.o.includes(d);i=na(i,(d+2)%4)}return false};let s='';const neu=(x,y,t,o,r)=>s+=(y*B+x).toString(36)+'.'+t+o+(r===undefined?'':'_'+r)+';';
  for(let i=0;i<A*A;i++){const c=Z[i],x=i%A,y=i/A|0;if(c)neu(weit(x),weit(y),c.t,c.o.join(''),c.r);
   for(const d of[0,1]){const j=na(i,d);if(j<0||!(c||L(i))||!(Z[j]||L(j)))continue;const k=d?weit(y+1)-weit(y)-1:weit(x+1)-weit(x)-1;if(!k||(L(i)&&L(j)))continue;const e=fliesst(i,d)?d:fliesst(j,d+2)?d+2:-1;if(e>=0)for(let n=1;n<=k;n++)neu(weit(x)+DX[d]*n,weit(y)+DY[d]*n,'b',e)}}return s};
-E.beginn=s=>{if((s.ver||2)<3){s.z=E.weiten(s.z||'');s.ver=3}S=E.S=s;for(const k of['pk','f','ges','rat'])S[k]=S[k]||{};S.au=S.au||[];E.v.fill(0);for(const w in s.v)if(w in ID)E.v[ID[w]]=s.v[w];E.laden(s.z||'');bins.length=0;binT=0;E.puff.length=0;E.zeit=0};
+E.beginn=s=>{if((s.ver||2)<3){s.z=E.weiten(s.z||'',50,M,weit1);s.ver=3}if(s.ver<4){s.z=E.weiten(s.z||'',M,N,weit2);s.ver=4}S=E.S=s;for(const k of['pk','f','ges','rat'])S[k]=S[k]||{};S.au=S.au||[];E.v.fill(0);for(const w in s.v)if(w in ID)E.v[ID[w]]=s.v[w];E.laden(s.z||'');bins.length=0;binT=0;E.puff.length=0;E.zeit=0};
 }

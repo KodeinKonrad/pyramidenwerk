@@ -12,10 +12,10 @@ const GV=`#version 300 es
 precision highp float;uniform vec4 cam;out vec2 w;void main(){vec2 k=vec2(float(gl_VertexID&1),float(gl_VertexID>>1))*2.-1.;gl_Position=vec4(k,0.,1.);w=cam.xy+k/cam.zw;}`;
 const GF=`#version 300 es
 precision highp float;in vec2 w;uniform sampler2D t;uniform sampler2D l;uniform vec3 amb;uniform float zeit;uniform float px;out vec4 f;
-void main(){vec3 a=texture(t,w/7.).rgb,b=texture(t,w.yx/23.+.3).rgb;vec3 c=a*.62+b*.42;bool drin=w.x>0.&&w.y>0.&&w.x<100.&&w.y<100.;float o=drin?texelFetch(l,ivec2(w/20.),0).r:0.;
+void main(){vec3 a=texture(t,w/7.).rgb,b=texture(t,w.yx/23.+.3).rgb;vec3 c=a*.62+b*.42;bool drin=w.x>0.&&w.y>0.&&w.x<150.&&w.y<150.;float o=drin?texelFetch(l,ivec2(w/30.),0).r:0.;
  vec2 z=floor(w);float sch=mod(z.x+z.y,2.);vec2 r=abs(fract(w-.5)-.5);float li=1.-smoothstep(0.,px*1.3,min(r.x,r.y));
  if(o>.6){c=mix(c,vec3(.20,.29,.48),.55);c*=1.+(sch-.5)*.05;c*=1.-li*.10;}else{c*=o>.3?vec3(.46,.48,.56):vec3(.28,.30,.38);float d=fract((w.x+w.y)*.5);c*=1.-.10*step(.5,d);}
- if(!drin)c=vec3(.05,.09,.20)*(.8+a.g*.4);else{vec2 q=abs(fract(w/20.-.5)-.5)*20.;float e=1.-smoothstep(.05,.05+px*1.5,min(q.x,q.y));c=mix(c,vec3(.91,.36,.12),e*(o>.6?.34:.6));}
+ if(!drin)c=vec3(.05,.09,.20)*(.8+a.g*.4);else{vec2 q=abs(fract(w/30.-.5)-.5)*30.;float e=1.-smoothstep(.05,.05+px*1.5,min(q.x,q.y));c=mix(c,vec3(.91,.36,.12),e*(o>.6?.34:.6));}
  float s=texture(t,w/90.+vec2(zeit*.0016,zeit*.0007)).g+texture(t,w/57.-vec2(zeit*.0009,0.)).g;c*=1.-.16*smoothstep(1.27,1.36,s);f=vec4(c*amb,1.);}`;
 const bauP=(v,f)=>{const p=g.createProgram();for(const[t,s]of[[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS)&&!g.isContextLost())console.error(g.getShaderInfoLog(o));g.attachShader(p,o)}g.linkProgram(p);return p};
 const uni=(p,l)=>{const r={};for(const k of l)r[k]=g.getUniformLocation(p,k);return r};

@@ -42,6 +42,8 @@ if(APP){document.documentElement.classList.add('app');
   // Kamera-Aussparung nur auf der Seite freihalten, auf der sie wirklich ist
   const lage=()=>document.documentElement.classList.toggle('links',window.orientation===90);addEventListener('orientationchange',lage);addEventListener('resize',lage);lage();
   K.appStart=()=>{if(!HOME&&matchMedia('(pointer:coarse)').matches)anleitung()};
+  // Eine ältere Fassung im Speicher darf nicht mehr starten, sonst öffnet sie den neuen Spielstand auf der kleinen Karte
+  (async()=>{try{for(const k of await caches.keys()){if(!/^raketenwerk-[0-9a-f]+$/.test(k))continue;const c=await caches.open(k),x=await c.match('./');if(x&&+((await x.text()).match(/__n=(\d+)/)?.[1]||0)<window.__n)await c.delete('./')}}catch(e){}})();
   if('serviceWorker'in navigator){const w=navigator.serviceWorker;w.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});
     w.addEventListener('controllerchange',async()=>{try{for(const k of await caches.keys()){if(!/^raketenwerk-[0-9a-f]+$/.test(k))continue;const x=await caches.match('./',{cacheName:k});if(!x)continue;const v=((await x.text()).match(/__v="(\w+)"/)||[])[1];if(v&&v!==window.__v&&!sessionStorage.getItem('neu'+v)){sessionStorage.setItem('neu'+v,1);K.sichern();location.reload();return}}}catch(e){}})}
   navigator.storage?.persist?.().catch?.(()=>{})}
